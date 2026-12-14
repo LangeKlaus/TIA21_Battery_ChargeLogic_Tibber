@@ -35,6 +35,7 @@ Details: [docs/Architektur.md](docs/Architektur.md).
 ```
 .
 ├── README.md                     Überblick
+├── LICENSE
 ├── CHANGELOG.md                  Versionsverlauf
 ├── plc/                          SPS-Seite (TIA Portal)
 │   ├── README.md                 Import, Aufruf, Hinweise
@@ -66,3 +67,7 @@ Details: [docs/Architektur.md](docs/Architektur.md).
 
 - Der Baustein wurde mit KI-Unterstützung (Claude) erstellt und im Betrieb beobachtet. Vor dem Dauerbetrieb im Test prüfen.
 - Dieses Repository enthält keine Zugangsdaten. IP-Adressen sind in den Beispielen als Platzhalter angegeben.
+
+## Lizenz
+
+[MIT](LICENSE) – Nutzung auf eigene Verantwortung, ohne Gewährleistung. Die Steuerung greift in eine Batterie- und Netzanlage ein.
