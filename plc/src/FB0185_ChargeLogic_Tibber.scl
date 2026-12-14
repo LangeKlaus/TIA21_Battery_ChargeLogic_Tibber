@@ -1,0 +1,923 @@
+FUNCTION_BLOCK "FB0185_ChargeLogic_Tibber"
+TITLE = FB0185_ChargeLogic_Tibber
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Claude
+FAMILY : Solaranlage
+VERSION : 2.6
+//Ladelogik TIA -> HVS Speicher
+   VAR_INPUT 
+      Ix_EnableAutoCharge : Bool;   // [Steuerung] Freigabe Automatik (dominant, FALSE = alles aus)
+      Ix_ChargerReady : Bool;   // Wechselrichter/Ladegeraet bereit
+      Ix_ForceChargeAboveMaxPrice : Bool;   // Zwangsladen bei SOC <= MinSOC erlaubt (egal welcher Preis)
+      Ix_UseDynamicPrice : Bool := TRUE;   // TRUE = dynamische Rang-Schwelle, FALSE = feste Schwelle
+      Ix_UsePvForecast : Bool := FALSE;   // PV-Prognose beim Ladebedarf als Gutschrift beruecksichtigen (FALSE = wie bisher)
+      Ix_UseBridging : Bool := TRUE;   // Ueberbrueckungsladung: vorab guenstig laden, wenn Speicher vor dem naechsten geplanten Laden leerlaufen wuerde
+      Ir_BatterySOC : Real;   // [Messwerte] Ladestand der Batterie [%]
+      Ir_HouseLoad_kW : Real;   // [kW] Last, die der Speicher decken wuerde: Hausverbrauch minus PV (nicht negativ), ohne Speicherladung; 0 wenn unbekannt
+      Ir_BmsChargeLimit_kW : Real := 1000.0;   // Ladelimit vom BMS [kW], 1000 = nicht genutzt
+      Ir_MinSOC : Real := 10.0;   // [SOC-Grenzen] [%] Zwangsladen bei SOC <= MinSOC
+      Ir_ReserveSOC : Real := 15.0;   // [%] bis hierhin darf der Speicher bis zum naechsten Laden entladen werden
+      Ir_NormalChargeSOCThreshold : Real := 60.0;   // [%] normales Laden nur starten, wenn SOC darunter (Ueberbrueckungsladung ausgenommen)
+      Ir_TaperStartSOC : Real := 90.0;   // [%] ab hier Ladeleistung linear reduzieren bis MaxSOC
+      Ir_MaxSOC : Real := 100.0;   // [%] hartes Ladeende
+      Ir_SocHyst : Real := 3.0;   // [%] Hysterese: SOC-Block erst bei MaxSOC - SocHyst wieder frei
+      Ir_ForceChargeSoCIncrease : Real := 10.0;   // [%] Force laedt nur diese SOC-Spanne
+      Ir_MaxPriceChargeFix : Real := 0.3;   // [Preis / Planung] fester Modus: Ladeschwelle; dynamischer Modus: absolute Obergrenze, 0 = keine Obergrenze (Einheit der Preise)
+      Ir_PriceHystOn : Real := 0.005;   // Start-Hysterese, nur im festen Modus (Einheit der Preise)
+      Ir_PriceHystOff : Real := 0.01;   // Keep-Hysterese: weiterladen bis Schwelle + Wert (Einheit der Preise)
+      Ir_CycleCost : Real := 0.03;   // Verschleisskosten pro kWh (Einheit der Preise)
+      Ii_HorizonSlots : Int := 96;   // Planungshorizont in Viertelstunden (96 = 24 h)
+      Ii_TomorrowEarliestSlot : Int := 52;   // fruehester Slot, ab dem Preise fuer morgen erwartet werden (52 = 13:00, 0 = Zeitregel aus)
+      Ii_PriceSlotsValid : Int := 192;   // max. nutzbare Preise im Array (192 = heute + morgen; Preise fuer morgen werden automatisch erkannt)
+      Iar_Prices { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Array[0..191] of Real;   // Preise je Viertelstunde (Index 0 = heute 00:00 ... 95 = 23:45, 96..191 = morgen), nur Eingang: Baustein schreibt nie ins Array
+      Ir_BatteryCapacity_kWh : Real := 10.0;   // [Anlage / Leistung] nutzbare Batteriekapazitaet [kWh]
+      Ir_ChargePowerMax_kW : Real := 5.0;   // maximale Ladeleistung der Batterie (DC) [kW]
+      Ir_ForcePower_kW : Real := 1.0;   // [kW] Ladeleistung im Force-Betrieb
+      Ir_MinChargePower_kW : Real := 0.1;   // [kW] unter diesem Wert wird nicht freigegeben
+      Ir_EfficiencyRoundtrip : Real := 0.9;   // Gesamtwirkungsgrad Laden + Entladen (0..1)
+      Ir_GridLimit_kW : Real := 10.0;   // maximale Netzbezugsleistung [kW]
+      Ir_BaseLoad_kW : Real := 0.5;   // [Lastprognose] [kW] Ersatz-Last fuer Viertelstunden, in denen noch kein Lastprofil gelernt wurde
+      Ir_LoadLearnRate : Real := 0.2;   // Lernrate Lastprofil (0..1], 0.2 = ein neuer Tag zaehlt zu 20 %
+      Ir_PvForecastToday_kWh : Real := 0.0;   // [PV-Prognose] [kWh] PV-Prognose heute, noch verbleibend (z.B. Forecast.Solar); negativ/ungueltig = 0
+      Ir_PvForecastTomorrow_kWh : Real := 0.0;   // [kWh] PV-Prognose morgen (gesamt); wird nur gezaehlt, wenn das Planungsfenster morgen Mittag erreicht
+      Ir_PvUsableFactor : Real := 0.5;   // [0..1] Anteil der PV-Prognose, der den Speicher erreicht (Abzug fuer Hauslast und Prognosefehler)
+      It_DebounceOnTime : Time := T#10S;   // [Zeiten] Entprellzeit Start
+      It_DebounceOffTime : Time := T#1M;   // Entprellzeit Stopp
+   END_VAR
+
+   VAR_OUTPUT 
+      Ox_ChargeEnable : Bool;   // [Ergebnis] Laden freigegeben
+      Or_ChargePower_kW : Real;   // Ladeleistung-Sollwert (positiv) [kW]
+      Os_ReasonStop : String[80];   // Statustext / Grund fuer Nicht-Laden
+      Ox_ParamError : Bool;   // [Status] Parameter unplausibel, Laden gesperrt
+      Ox_PriceDataOk : Bool;   // Preisdaten gueltig und Uhrzeit gelesen
+      Ox_DynActive : Bool;   // dynamische Schwelle aktiv (sonst feste Schwelle)
+      Ox_ForceActive : Bool;   // Zwangsladen laeuft
+      Or_ForceTargetSOC : Real;   // Ziel-SOC des laufenden/letzten Zwangsladens [%]
+      Or_CurrentPrice : Real;   // [Preisplanung] Preis der aktuellen Viertelstunde
+      Or_MaxPriceChargeEff : Real;   // wirksame Preisschwelle inkl. Ueberbrueckung (Einheit der Preise)
+      Or_PvCredit_kWh : Real;   // PV-Gutschrift, die vom Netz-Ladebedarf abgezogen wurde [kWh]
+      Oi_SlotsNeeded : Int;   // benoetigte Viertelstunden bis MaxSOC
+      Or_PlanPriceMin : Real;   // guenstigster Preis im Ladebereich des Planungsfensters (0 = kein Laden geplant)
+      Or_PlanPriceMax : Real;   // hoechster Preis, zu dem noch geladen wuerde (0 = kein Laden geplant)
+      Oi_PlanSlots : Int;   // Anzahl Viertelstunden im Ladebereich (Preis <= globale Startgrenze)
+      Or_WindowPriceMin : Real;   // niedrigster Preis im Planungsfenster (Kontext)
+      Or_WindowPriceMax : Real;   // hoechster Preis im Planungsfenster (Kontext)
+      Or_PriceSpread : Real;   // Spreizung im Planungsfenster: hoechster minus niedrigster Preis (Einheit der Preise)
+      Or_EcoMargin : Real;   // Wirtschaftlichkeits-Marge: Deckel minus guenstigster Preis im Fenster; negativ = Spreizung deckt die Verluste nicht (0 = nicht berechnet)
+      Oi_WindowMinIdx : Int;   // Array-Index (Preis[...]) des niedrigsten Preises im Fenster (Diagnose: 0..95 heute, 96..191 morgen)
+      Oi_PlanFirstIdx : Int;   // Array-Index des ersten Ladeslots im Fenster (-1 = keiner)
+      Ox_SpreadTooSmall : Bool;   // Spreizung zu klein: Verluste (Wirkungsgrad + Zykluskosten) uebersteigen die Ersparnis, es wird nicht geladen
+      Oi_ValidSlots : Int;   // tatsaechlich genutzte Preise im Array (96 = nur heute, 192 = heute + morgen)
+      Ox_TomorrowOk : Bool;   // Preise fuer morgen erkannt (Array-Haelfte 96..191 unterscheidet sich von heute)
+      Ox_BridgeActive : Bool;   // [Ueberbrueckungsladung] Ueberbrueckungsladung hebt die Preisschwelle an
+      Oi_SlotsToEmpty : Int;   // Viertelstunden bis Reserve-SOC erreicht (-1 = reicht bis zum naechsten geplanten Laden / nicht berechnet)
+      Oi_SlotsToNextCharge : Int;   // Viertelstunden bis zum naechsten geplanten Ladeslot (0 = jetzt, -1 = keiner im Fenster)
+      Or_BridgeEnergy_kWh : Real;   // Energie-Defizit bis zum naechsten geplanten Laden [kWh]
+      Or_BridgeThreshold : Real;   // Preisschwelle der Ueberbrueckungsladung (0 = nicht aktiv)
+      Oi_BridgeSlots : Int;   // Anzahl Viertelstunden fuer die Ueberbrueckungsladung
+      Oi_ProfileLearned : Int;   // [Lastprofil] Anzahl gelernter Viertelstunden im Lastprofil (0..96)
+      Oi_TimeRc : Int;   // [Diagnose Uhrzeit] RET_VAL von RD_LOC_T (0 OK, >0 Warnung, <0 Fehler)
+      Oi_SlotIndex : Int;   // aktueller Viertelstunden-Slot 0..95 (-1 = unbekannt)
+   END_VAR
+
+   VAR 
+      Stmr_Start {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // [Timer / Merker] Entprellung Start
+      Stmr_Stop {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // Entprellung Stopp
+      Sx_ChargingActive : Bool;   // Ladung aktiv (Merker)
+      Sx_ForceActive : Bool;   // Zwangsladen aktiv (Merker)
+      Sx_SocBlockActive : Bool;   // harter SOC-Block aktiv (Merker mit Hysterese)
+      Sr_ForceStartSOC : Real;   // [Force-Charge] SOC bei Start des Zwangsladens [%]
+      Sr_ForceTarget : Real;   // Ziel-SOC des Zwangsladens [%]
+      Si_LastSlot : Int := -1;   // [Dynamische Preisschwelle] Slot der letzten Schwellenberechnung
+      Si_LastN : Int := -1;   // benoetigte Slots bei letzter Berechnung
+      Sr_TomSigStale : Real;   // Pruefsumme der morgen-Haelfte als veralteter Stand (vor Tibber-Lieferung)
+      Sx_TomSigValid : Bool;   // veralteter Stand wurde erfasst
+      Si_TomPrevSlot : Int := -1;   // Slot des Vorzyklus (Tageswechsel-Erkennung)
+      Si_LastValid : Int := -1;   // Anzahl gueltiger Preise bei letzter Berechnung
+      Sr_LastSumAbs : Real;   // Preissumme des Fensters bei letzter Berechnung (erkennt geaenderte Preise innerhalb eines Slots)
+      Sx_LastDataOk : Bool;   // Preisdaten-Status bei letzter Berechnung
+      Sx_LastDyn : Bool;   // Ix_UseDynamicPrice bei letzter Berechnung
+      Sr_DynThresh : Real;   // berechnete dynamische Schwelle (Einheit der Preise)
+      Sr_EcoCap : Real;   // Wirtschaftlichkeits-Deckel der letzten Berechnung (Einheit der Preise)
+      Sx_EcoCapValid : Bool;   // Deckel wurde berechnet (sonst keine Spreizungsbewertung moeglich)
+      Sr_BridgeThresh : Real;   // [Ueberbrueckungsladung] berechnete Schwelle der Ueberbrueckungsladung (Einheit der Preise)
+      Si_LastCntA : Int := -1;   // Fenstergroesse bei letzter Ueberbrueckungsberechnung
+      Si_LastM : Int := -1;   // Anzahl Ueberbrueckungsslots bei letzter Berechnung
+      Si_LastP0 : Int := -1;   // naechster geplanter Ladeslot bei letzter Berechnung
+   END_VAR
+   VAR RETAIN
+      Sar_LoadProfile : Array[0..95] of Real;   // [Lastprofil] gelernte Last je Viertelstunde [kW], 0 = noch nicht gelernt (Remanenz empfohlen)
+   END_VAR
+   VAR 
+      Sr_SlotSum : Real;   // Summe der Lastmesswerte im laufenden Slot
+      Sdi_SlotCnt : DInt;   // Anzahl Messwerte im laufenden Slot
+      Si_ProfSlot : Int := -1;   // Slot, in dem gerade gemittelt wird
+      Sx_ProfSlotFull : Bool;   // laufender Slot wird ab seinem Beginn beobachtet (vollstaendiger Mittelwert)
+      Si_ProfLearned : Int;   // Anzahl gelernter Slots im Profil
+   END_VAR
+
+   VAR_TEMP 
+      Tdtl_Time {InstructionName := 'DTL'; LibVersion := '1.0'} : DTL;   // [Zeit / Laufvariablen] lokale Zeit
+      Ti_Rc : Int;   // Rueckgabe RD_LOC_T
+      Ti_CurSlot : Int;   // aktueller Slot
+      Ti_I : Int;   // Laufvariable
+      Ti_J : Int;   // Laufvariable
+      Ti_K : Int;   // Laufvariable
+      Ti_Idx : Int;   // Slot-Index im Tageslastprofil (0..95)
+      Tx_ParamError : Bool;   // [Arbeitswerte der Ausgaenge] Arbeitswert Ox_ParamError
+      Tx_PriceOk : Bool;   // Arbeitswert Ox_PriceDataOk
+      Tx_DynActive : Bool;   // Arbeitswert Ox_DynActive
+      Tr_CurrentPrice : Real;   // Arbeitswert Or_CurrentPrice
+      Tr_PvCredit : Real;   // Arbeitswert Or_PvCredit_kWh
+      Tr_Deficit : Real;   // Energiebedarf bis MaxSOC [kWh]
+      Ti_SlotsNeeded : Int;   // Arbeitswert Oi_SlotsNeeded
+      Tr_MaxPriceEff : Real;   // Arbeitswert Or_MaxPriceChargeEff
+      Ti_TimeRc : Int;   // Arbeitswert Oi_TimeRc
+      Ti_SlotIndex : Int;   // Arbeitswert Oi_SlotIndex
+      Tx_ChargeEnable : Bool;   // Arbeitswert Ox_ChargeEnable
+      Tr_ChargePower : Real;   // Arbeitswert Or_ChargePower_kW
+      Ts_Reason : String[80];   // Arbeitswert Os_ReasonStop
+      Tr_PlanMin : Real;   // Arbeitswert Or_PlanPriceMin
+      Tr_PlanMax : Real;   // Arbeitswert Or_PlanPriceMax
+      Ti_PlanSlots : Int;   // Arbeitswert Oi_PlanSlots
+      Tr_WinMin : Real;   // Arbeitswert Or_WindowPriceMin
+      Tr_WinMax : Real;   // Arbeitswert Or_WindowPriceMax
+      Tr_PriceSpread : Real;   // Arbeitswert Or_PriceSpread
+      Tr_EcoMargin : Real;   // Arbeitswert Or_EcoMargin
+      Ti_WinMinIdx : Int;   // Arbeitswert Oi_WindowMinIdx
+      Ti_PlanFirstIdx : Int;   // Arbeitswert Oi_PlanFirstIdx
+      Tx_SpreadTooSmall : Bool;   // Arbeitswert Ox_SpreadTooSmall
+      Ti_ValidSlots : Int;   // Arbeitswert Oi_ValidSlots (96 oder 192)
+      Tx_TomorrowOk : Bool;   // Arbeitswert Ox_TomorrowOk
+      Tx_BridgeAct : Bool;   // Arbeitswert Ox_BridgeActive
+      Ti_SlotsToEmpty : Int;   // Arbeitswert Oi_SlotsToEmpty
+      Ti_SlotsToNext : Int;   // Arbeitswert Oi_SlotsToNextCharge
+      Tr_BridgeEnergy : Real;   // Arbeitswert Or_BridgeEnergy_kWh
+      Tr_BridgeThr : Real;   // Arbeitswert Or_BridgeThreshold
+      Ti_BridgeSlots : Int;   // Arbeitswert Oi_BridgeSlots
+      Tar_Window : Array[0..191] of Real;   // [Preisfenster] Kopie des Preisfensters (zeitlich geordnet, wird nie sortiert)
+      Tar_Sort : Array[0..191] of Real;   // sortierte Kopie fuer die globale Schwelle
+      Tar_SortA : Array[0..191] of Real;   // sortierte Kopie fuer die Ueberbrueckungsschwelle
+      Ti_Cnt : Int;   // Anzahl Werte im Preisfenster
+      Ti_EndIdx : Int;   // letzter Index des Preisfensters
+      Tx_TomorrowDiffers : Bool;   // morgen-Haelfte weicht von heute-Haelfte ab
+      Tr_TomSig : Real;   // gewichtete Pruefsumme der morgen-Haelfte
+      Ti_TomZeros : Int;   // Anzahl Preise = 0.0 in der morgen-Haelfte (unvollstaendig befuellt)
+      Tr_SumTomorrow : Real;   // Summe der Betraege der morgen-Haelfte (0 = nicht befuellt)
+      Tr_SumAbs : Real;   // Summe der Betraege (Plausibilitaet)
+      Ti_N : Int;   // [Benoetigte Slots / globale Schwelle] benoetigte Slots
+      Tr_X : Real;   // benoetigte Slots (Real)
+      Tr_PPlan : Real;   // Planungsleistung [kW]
+      Tr_EtaCh : Real;   // Lade-/Entladewirkungsgrad (Wurzel aus Roundtrip)
+      Tr_Key : Real;   // Hilfswert Sortierung
+      Tr_SumHigh : Real;   // Summe der N teuersten Preise
+      Tr_CapEco : Real;   // wirtschaftlicher Preisdeckel
+      Tx_Recalc : Bool;   // Schwelle neu berechnen
+      Tx_BridgeEval : Bool;   // [Ueberbrueckungsladung] Ueberbrueckung wurde in diesem Zyklus ausgewertet
+      Tx_BridgeRecalc : Bool;   // Ueberbrueckungsschwelle neu berechnen
+      Ti_P0 : Int;   // Index des ersten geplanten Ladeslots im Fenster (Cnt = keiner)
+      Ti_SEmpty : Int;   // Slot, in dem die Reserve erreicht wird (-1 = nicht erreicht)
+      Ti_CntA : Int;   // Anzahl Slots im Ueberbrueckungsfenster (vor Leerlauf)
+      Ti_M : Int;   // Anzahl Ladeslots fuer die Ueberbrueckung
+      Tr_EAvail : Real;   // gespeicherte Energie oberhalb der Reserve [kWh]
+      Tr_Cum : Real;   // kumulierte Energieabgabe des Speichers bis zum Slot [kWh]
+      Tr_L : Real;   // prognostizierte Last im Slot [kW]
+      Tr_SumUncov : Real;   // Summe der Preise im ungedeckten Zeitraum
+      Tr_AvgUncov : Real;   // Durchschnittspreis im ungedeckten Zeitraum
+      Tr_CapBridge : Real;   // wirtschaftlicher Deckel der Ueberbrueckung
+      Tr_SlotAvg : Real;   // [Lastprofil lernen] Lastmittelwert des abgeschlossenen Slots [kW]
+      Tx_Adjacent : Bool;   // neuer Slot folgt direkt auf den bisherigen
+      Tr_StartLimit : Real;   // [Start / Stop / Leistung] Start-Preisgrenze
+      Tx_PriceStartCond : Bool;   // Preis erlaubt Start
+      Tx_PriceKeepCond : Bool;   // Preis erlaubt Weiterladen
+      Tx_StartAllowedBySoc : Bool;   // SOC erlaubt Start
+      Tx_PlanActive : Bool;   // Laden laut Plan moeglich (N >= 1 und SOC-Start erlaubt oder Ladung aktiv)
+      Tr_PReq : Real;   // angeforderte Leistung [kW]
+      Tr_PAvail : Real;   // verfuegbare Leistung nach Begrenzung [kW]
+      Tr_Frac : Real;   // Taper-Faktor 0.1..1.0
+   END_VAR
+
+
+BEGIN
+	(*
+	FB0185_ChargeLogic_Tibber  -  Ladelogik Batteriespeicher (S7-1500, SCL)
+	
+	 V1.1 - V1.7 siehe vorherige Versionen (Hysterese, Debounce, SOC-Block, Force-Charge)
+	 V1.8 - 10.10.2026
+	        - Force-Ende setzt Ladung zurueck, Parameter-Validierung
+	        - Dynamische Preisschwelle aus Viertelstundenpreisen, Wirtschaftlichkeits-Deckel
+	        - Fallback auf feste Schwelle bei ungueltigen Preisdaten
+	        - Leistung: min(Batterie, BMS-Limit, Netzlimit - Hauslast), Taper vor MaxSOC
+	 V1.9 - 10.10.2026
+	        - Ausgaenge werden nie gelesen, ein Schreibblock am Ende, kein RETURN
+	        - Alle Variablen kommentiert
+	 V2.0 - 10.10.2026
+	        - Namenskonvention: Bereich (I/O/IO/S/T) + Typ (x/r/i/di/t/s/dtl/ar) + "_" + Name
+	 V2.1 - 10.10.2026
+	        - Transparenz: Ausgaenge Or_PlanPriceMin/Max, Oi_PlanSlots, Or_WindowPriceMin/Max
+	 V2.2 - 10.10.2026
+	        - Automatische Erkennung der Preise fuer morgen (Index 96..191): Kopie von heute oder 0 = ungueltig
+	        - Ii_PriceSlotsValid ist nur noch das Maximum (192), Ausgaenge Oi_ValidSlots / Ox_TomorrowOk
+	 V2.3 - 14.10.2026
+	        - Ueberbrueckungsladung: laeuft der Speicher vor dem naechsten geplanten Ladeslot leer
+	          (Reserve-SOC), wird die Preisschwelle auf die guenstigsten Slots VOR dem Leerlauf angehoben
+	        - Lastprofil: Ir_HouseLoad_kW wird je Viertelstunde gelernt (Sar_LoadProfile), Ersatz Ir_BaseLoad_kW
+	        - Zeit lesen und Profil lernen laufen immer, auch bei Automatik aus
+	        - Globale Sortierung arbeitet auf Kopie (Tar_Sort), Preisfenster bleibt zeitlich geordnet
+	
+	 V2.4 - 14.10.2026
+	        - Schnittstelle logisch gruppiert (nur Reihenfolge, keine Logikaenderung), README.txt
+	
+	 V2.5 - 18.10.2026
+	        - Fix Erkennung Morgenpreise: nach Mitternacht koennen in 96..191 alte Preise (Vortag) stehen, die sich von heute
+	          unterscheiden. Neu: Zeitregel Ii_TomorrowEarliestSlot (13:00) und Vergleich mit dem veralteten Stand
+	        - Ir_MaxPriceChargeFix = 0: im dynamischen Modus keine absolute Obergrenze (gilt nur im festen Modus)
+	        - Spreizungsbewertung sichtbar: Or_PriceSpread, Or_EcoMargin, Ox_SpreadTooSmall
+	        - Fix: Schwelle wird auch neu berechnet, wenn sich die Preise innerhalb eines Slots aendern (z.B. HA liefert Morgenpreise nach)
+	        - Diagnose: Oi_WindowMinIdx / Oi_PlanFirstIdx (Array-Index des guenstigsten bzw. ersten Ladeslots)
+	        - Neue Statustexte: "Spreizung zu klein" und "Alle Preise ueber Obergrenze"
+	
+	 V2.6 - 18.10.2026 (Nachtrag 25.10.2026, 14.12.2026)
+	        - Iar_Prices ist reiner Eingang (kein InOut): kein Copy-out, HA-Schreibzugriffe auf den DB werden nicht ueberschrieben
+	        - Gruppenkennung als Praefix im Kommentar [..] statt eigener Kommentarzeile (bleibt beim TIA-Export erhalten)
+	        - Morgenpreise nur gueltig, wenn keine Preise = 0.0 enthalten sind (unvollstaendig geschriebenes Array)
+	        - PV-Prognose als Gutschrift beim Ladebedarf: Ix_UsePvForecast, Ir_PvForecastToday_kWh, Ir_PvForecastTomorrow_kWh,
+	          Ir_PvUsableFactor, Ausgang Or_PvCredit_kWh (Standard: aus)
+	
+	 Namenskonvention:
+	   I   = Input, O = Output, IO = InOut, S = Static, T = Temp
+	   x = Bool, r = Real, i = Int, di = DInt, t = Time, s = String, dtl = DTL, ar = Array of Real, tmr = Timer
+	   Beispiel: Ix_EnableAutoCharge = Input, Bool
+	
+	 Ueberbrueckungsladung (Kurzfassung):
+	   1. P0 = erster Slot im Fenster, der laut globaler Schwelle geladen wird.
+	   2. Mit dem Lastprofil wird gerechnet, wann der Speicher die Reserve erreicht (SEmpty).
+	   3. Liegt SEmpty vor P0, fehlt Energie: Defizit = Verbrauch bis P0 - Energie oberhalb der Reserve.
+	   4. M = Slots fuer das Defizit. Schwelle = Preis des M-ten guenstigsten Slots vor dem Leerlauf,
+	      begrenzt durch den Wirtschaftlichkeits-Deckel (Durchschnittspreis im ungedeckten Zeitraum).
+	   5. Die wirksame Schwelle ist das Maximum aus globaler und Ueberbrueckungsschwelle.
+	*)
+	
+	// ======================================================
+	// 0) ARBEITSVARIABLEN VORBELEGEN (jeder Zyklus)
+	// ======================================================
+	#Tx_PriceOk := FALSE;
+	#Tx_DynActive := FALSE;
+	#Tr_CurrentPrice := 0.0;
+	#Ti_SlotsNeeded := 0;
+	#Tr_MaxPriceEff := #Ir_MaxPriceChargeFix;
+	#Ti_TimeRc := 0;
+	#Ti_SlotIndex := -1;
+	#Tx_ChargeEnable := FALSE;
+	#Tr_ChargePower := 0.0;
+	#Ts_Reason := '';
+	#Ti_CurSlot := -1;
+	#Ti_Cnt := 0;
+	#Ti_N := 0;
+	#Tr_PvCredit := 0.0;
+	#Tr_Deficit := 0.0;
+	#Tx_PriceStartCond := FALSE;
+	#Tx_PriceKeepCond := FALSE;
+	#Tx_StartAllowedBySoc := FALSE;
+	#Tx_PlanActive := FALSE;
+	#Tr_PlanMin := 0.0;
+	#Tr_PlanMax := 0.0;
+	#Ti_PlanSlots := 0;
+	#Tr_WinMin := 0.0;
+	#Tr_WinMax := 0.0;
+	#Ti_WinMinIdx := -1;
+	#Ti_PlanFirstIdx := -1;
+	#Tr_PriceSpread := 0.0;
+	#Tr_EcoMargin := 0.0;
+	#Tx_SpreadTooSmall := FALSE;
+	#Ti_ValidSlots := MIN(IN1 := #Ii_PriceSlotsValid, IN2 := 192);
+	#Tx_TomorrowOk := FALSE;
+	#Tx_TomorrowDiffers := FALSE;
+	#Tr_SumTomorrow := 0.0;
+	#Tr_TomSig := 0.0;
+	#Ti_TomZeros := 0;
+	#Tr_SumAbs := 0.0;
+	#Tx_BridgeAct := FALSE;
+	#Tx_BridgeEval := FALSE;
+	#Tx_BridgeRecalc := FALSE;
+	#Ti_SlotsToEmpty := -1;
+	#Ti_SlotsToNext := -1;
+	#Tr_BridgeEnergy := 0.0;
+	#Tr_BridgeThr := 0.0;
+	#Ti_BridgeSlots := 0;
+	#Ti_P0 := 0;
+	#Ti_SEmpty := -1;
+	#Ti_CntA := 0;
+	#Ti_M := 0;
+	
+	
+	// ======================================================
+	// 0a) PARAMETER-PRUEFUNG
+	// ======================================================
+	#Tx_ParamError := (#Ir_MinSOC >= #Ir_NormalChargeSOCThreshold)
+	                  OR (#Ir_NormalChargeSOCThreshold > #Ir_MaxSOC)
+	                  OR (#Ir_MaxSOC > 100.0)
+	                  OR (#Ir_SocHyst <= 0.0)
+	                  OR (#Ir_BatteryCapacity_kWh <= 0.0)
+	                  OR (#Ir_ChargePowerMax_kW <= 0.0)
+	                  OR (#Ir_EfficiencyRoundtrip <= 0.0)
+	                  OR (#Ir_EfficiencyRoundtrip > 1.0)
+	                  OR (#Ii_HorizonSlots < 1)
+	                  OR (#Ii_TomorrowEarliestSlot < 0)
+	                  OR (#Ii_TomorrowEarliestSlot > 95)
+	                  OR (#Ii_PriceSlotsValid < 0)
+	                  OR (#Ii_PriceSlotsValid > 192)
+	                  OR (#Ir_ReserveSOC < 0.0)
+	                  OR (#Ir_ReserveSOC >= #Ir_MaxSOC)
+	                  OR (#Ir_BaseLoad_kW < 0.0)
+	                  OR (#Ir_PvUsableFactor < 0.0)
+	                  OR (#Ir_PvUsableFactor > 1.0)
+	                  OR (#Ir_LoadLearnRate <= 0.0)
+	                  OR (#Ir_LoadLearnRate > 1.0)
+	                  OR (#Ir_MaxPriceChargeFix < 0.0);
+	
+	
+	// ======================================================
+	// 0b) AKTUELLER VIERTELSTUNDEN-SLOT (lokale Zeit, laeuft immer)
+	//     Annahme: Prices[0] = heute 00:00, Prices[95] = 23:45, Prices[96..191] = morgen
+	// ======================================================
+	#Ti_Rc := RD_LOC_T(OUT => #Tdtl_Time);
+	#Ti_TimeRc := #Ti_Rc;
+	IF #Ti_Rc >= 0 THEN        // 0 = OK, positiv = Warnung (Zeit gueltig), negativ = Fehler
+	    #Ti_CurSlot := USINT_TO_INT(#Tdtl_Time.HOUR) * 4 + USINT_TO_INT(#Tdtl_Time.MINUTE) / 15;
+	ELSE
+	    #Ti_CurSlot := -1;
+	END_IF;
+	#Ti_SlotIndex := #Ti_CurSlot;
+	
+	
+	// ======================================================
+	// 0c) LASTPROFIL LERNEN (laeuft immer, auch bei Automatik aus)
+	//     Ir_HouseLoad_kW wird je Viertelstunde gemittelt und mit Lernrate ins Profil eingerechnet.
+	//     Nur vollstaendig beobachtete Slots werden gelernt (nicht nach Neustart/Zeitsprung).
+	// ======================================================
+	IF (#Ti_CurSlot >= 0) AND (#Ir_LoadLearnRate > 0.0) AND (#Ir_LoadLearnRate <= 1.0) THEN
+	    IF #Ti_CurSlot <> #Si_ProfSlot THEN
+	        // Slotwechsel: abgeschlossenen Slot ins Profil uebernehmen
+	        #Tx_Adjacent := (#Si_ProfSlot >= 0) AND (#Ti_CurSlot = ((#Si_ProfSlot + 1) MOD 96));
+	
+	        IF #Tx_Adjacent AND #Sx_ProfSlotFull AND (#Sdi_SlotCnt > 0) THEN
+	            #Tr_SlotAvg := #Sr_SlotSum / DINT_TO_REAL(#Sdi_SlotCnt);
+	            IF #Tr_SlotAvg >= 0.01 THEN      // unter 10 W = Eingang nicht beschaltet / Messwert ungueltig
+	                IF #Sar_LoadProfile[#Si_ProfSlot] <= 0.0 THEN
+	                    #Sar_LoadProfile[#Si_ProfSlot] := #Tr_SlotAvg;
+	                ELSE
+	                    #Sar_LoadProfile[#Si_ProfSlot] := #Sar_LoadProfile[#Si_ProfSlot]
+	                        + #Ir_LoadLearnRate * (#Tr_SlotAvg - #Sar_LoadProfile[#Si_ProfSlot]);
+	                END_IF;
+	            END_IF;
+	        END_IF;
+	
+	        // Anzahl gelernter Slots aktualisieren
+	        #Si_ProfLearned := 0;
+	        FOR #Ti_I := 0 TO 95 DO
+	            IF #Sar_LoadProfile[#Ti_I] > 0.0 THEN
+	                #Si_ProfLearned := #Si_ProfLearned + 1;
+	            END_IF;
+	        END_FOR;
+	
+	        #Sx_ProfSlotFull := #Tx_Adjacent;
+	        #Si_ProfSlot := #Ti_CurSlot;
+	        #Sr_SlotSum := 0.0;
+	        #Sdi_SlotCnt := 0;
+	    END_IF;
+	
+	    #Sr_SlotSum := #Sr_SlotSum + MAX(IN1 := #Ir_HouseLoad_kW, IN2 := 0.0);
+	    #Sdi_SlotCnt := #Sdi_SlotCnt + 1;
+	END_IF;
+	
+	
+	IF NOT #Ix_EnableAutoCharge THEN
+	    // ==================================================
+	    // A) AUTOMATIK AUS (dominant)
+	    // ==================================================
+	    #Sx_ChargingActive := FALSE;
+	    #Sx_ForceActive := FALSE;
+	    #Sx_SocBlockActive := FALSE;
+	    #Si_LastSlot := -1;
+	    #Si_LastCntA := -1;
+	    #Stmr_Start(IN := FALSE, PT := #It_DebounceOnTime);
+	    #Stmr_Stop(IN := FALSE, PT := #It_DebounceOffTime);
+	    #Ts_Reason := 'EnableAutoCharge = FALSE';
+	
+	ELSIF #Tx_ParamError THEN
+	    // ==================================================
+	    // B) PARAMETERFEHLER
+	    // ==================================================
+	    #Sx_ChargingActive := FALSE;
+	    #Sx_ForceActive := FALSE;
+	    #Si_LastCntA := -1;
+	    #Stmr_Start(IN := FALSE, PT := #It_DebounceOnTime);
+	    #Stmr_Stop(IN := FALSE, PT := #It_DebounceOffTime);
+	    #Ts_Reason := 'Parameterfehler (SOC-Schwellen/Kapazitaet/Leistung pruefen)';
+	
+	ELSE
+	    // ==================================================
+	    // 2) PREISFENSTER KOPIEREN + PLAUSIBILITAET
+	    // ==================================================
+	    // Preise fuer morgen (Index 96..191): nur gueltig, wenn befuellt UND anders als heute.
+	    // Nach Mitternacht liegen dort Kopien von heute (Index 0..95), bis Tibber die echten Preise liefert.
+	    IF #Ti_ValidSlots > 96 THEN
+	        FOR #Ti_I := 0 TO 95 DO
+	            #Tr_SumTomorrow := #Tr_SumTomorrow + ABS(#Iar_Prices[#Ti_I + 96]);
+	            #Tr_TomSig := #Tr_TomSig + #Iar_Prices[#Ti_I + 96] * INT_TO_REAL(#Ti_I + 1);
+	            IF #Iar_Prices[#Ti_I + 96] = 0.0 THEN
+	                #Ti_TomZeros := #Ti_TomZeros + 1;
+	            END_IF;
+	            IF ABS(#Iar_Prices[#Ti_I + 96] - #Iar_Prices[#Ti_I]) > 0.00001 THEN
+	                #Tx_TomorrowDiffers := TRUE;
+	            END_IF;
+	        END_FOR;
+	        // nur vollstaendig befuellte Morgen-Haelfte (keine 0.0): Schreiben aus HA ist nicht atomar
+	        #Tx_TomorrowOk := #Tx_TomorrowDiffers AND (#Tr_SumTomorrow > 0.0) AND (#Ti_TomZeros = 0);
+	
+	        // Nach Mitternacht kann die morgen-Haelfte alte Preise (z.B. von gestern) enthalten, die sich
+	        // von heute unterscheiden. Daher: vor dem fruehesten Lieferzeitpunkt und nach Tageswechsel wird der
+	        // Stand als "veraltet" gemerkt; morgen gilt erst, wenn sich die Haelfte danach geaendert hat.
+	        IF (#Ti_CurSlot >= 0) THEN
+	            IF (#Ti_CurSlot < #Ii_TomorrowEarliestSlot) OR (#Ti_CurSlot < #Si_TomPrevSlot) THEN
+	                #Sr_TomSigStale := #Tr_TomSig;
+	                #Sx_TomSigValid := TRUE;
+	            END_IF;
+	            #Si_TomPrevSlot := #Ti_CurSlot;
+	            IF #Ti_CurSlot < #Ii_TomorrowEarliestSlot THEN
+	                #Tx_TomorrowOk := FALSE;
+	            ELSIF #Sx_TomSigValid AND (ABS(#Tr_TomSig - #Sr_TomSigStale) <= 0.0001) THEN
+	                #Tx_TomorrowOk := FALSE;
+	            END_IF;
+	        END_IF;
+	        IF NOT #Tx_TomorrowOk THEN
+	            #Ti_ValidSlots := 96;
+	        END_IF;
+	    END_IF;
+	
+	    IF (#Ti_CurSlot >= 0) AND (#Ti_CurSlot < #Ti_ValidSlots) THEN
+	        #Ti_EndIdx := MIN(IN1 := #Ti_CurSlot + #Ii_HorizonSlots - 1, IN2 := #Ti_ValidSlots - 1);
+	        #Ti_Cnt := #Ti_EndIdx - #Ti_CurSlot + 1;
+	        #Tr_SumAbs := 0.0;
+	        FOR #Ti_I := 0 TO #Ti_Cnt - 1 DO
+	            #Tar_Window[#Ti_I] := #Iar_Prices[#Ti_CurSlot + #Ti_I];
+	            #Tr_SumAbs := #Tr_SumAbs + ABS(#Tar_Window[#Ti_I]);
+	        END_FOR;
+	        #Tr_CurrentPrice := #Iar_Prices[#Ti_CurSlot];
+	        #Tx_PriceOk := (#Tr_SumAbs > 0.0);      // alles 0.0 = Array nicht befuellt
+	    END_IF;
+	
+	    #Tx_DynActive := #Ix_UseDynamicPrice AND #Tx_PriceOk;
+	
+	    // ==================================================
+	    // 3) BENOETIGTE SLOTS BIS MaxSOC
+	    // ==================================================
+	    #Tr_EtaCh := SQRT(#Ir_EfficiencyRoundtrip);
+	    #Tr_PPlan := MIN(IN1 := #Ir_ChargePowerMax_kW, IN2 := #Ir_GridLimit_kW);
+	
+	    IF (#Tr_PPlan > 0.01) AND (#Ir_BatterySOC < #Ir_MaxSOC) THEN
+	        #Tr_Deficit := (#Ir_MaxSOC - #Ir_BatterySOC) / 100.0 * #Ir_BatteryCapacity_kWh;
+	
+	        // PV-Gutschrift: erwartete PV-Energie im Planungsfenster vom Netz-Ladebedarf abziehen
+	        IF #Ix_UsePvForecast THEN
+	            #Tr_PvCredit := MAX(IN1 := #Ir_PvForecastToday_kWh, IN2 := 0.0);
+	            IF #Tx_TomorrowOk AND (#Ti_Cnt >= 1) AND ((#Ti_CurSlot + #Ti_Cnt - 1) >= 144) THEN
+	                #Tr_PvCredit := #Tr_PvCredit + MAX(IN1 := #Ir_PvForecastTomorrow_kWh, IN2 := 0.0);
+	            END_IF;
+	            #Tr_PvCredit := MIN(IN1 := #Tr_PvCredit * #Ir_PvUsableFactor, IN2 := #Tr_Deficit);
+	            #Tr_Deficit := #Tr_Deficit - #Tr_PvCredit;
+	        END_IF;
+	
+	        #Tr_X := #Tr_Deficit / (#Tr_PPlan * 0.25 * #Tr_EtaCh);
+	        IF #Tr_X > 192.0 THEN
+	            #Tr_X := 192.0;
+	        END_IF;
+	        #Ti_N := DINT_TO_INT(CEIL(#Tr_X));
+	    ELSE
+	        #Ti_N := 0;
+	    END_IF;
+	    #Ti_N := MIN(IN1 := #Ti_N, IN2 := #Ti_Cnt);
+	    #Ti_SlotsNeeded := #Ti_N;
+	
+	    // ==================================================
+	    // 4) DYNAMISCHE PREISSCHWELLE (bei Slot-Wechsel / neuen Daten / geaendertem N)
+	    // ==================================================
+	    #Tx_Recalc := (#Ti_CurSlot <> #Si_LastSlot)
+	                  OR (#Ti_N <> #Si_LastN)
+	                  OR (#Ti_ValidSlots <> #Si_LastValid)
+	                  OR (#Tx_PriceOk <> #Sx_LastDataOk)
+	                  OR (ABS(#Tr_SumAbs - #Sr_LastSumAbs) > 0.00001)
+	                  OR (#Ix_UseDynamicPrice <> #Sx_LastDyn);
+	
+	    IF #Tx_Recalc THEN
+	        #Si_LastSlot := #Ti_CurSlot;
+	        #Si_LastN := #Ti_N;
+	        #Si_LastValid := #Ti_ValidSlots;
+	        #Sx_LastDataOk := #Tx_PriceOk;
+	        #Sr_LastSumAbs := #Tr_SumAbs;
+	        #Sx_LastDyn := #Ix_UseDynamicPrice;
+	
+	        #Sr_DynThresh := #Ir_MaxPriceChargeFix;
+	        #Sx_EcoCapValid := FALSE;
+	
+	        IF #Tx_DynActive AND (#Ti_N >= 1) THEN
+	            // sortierte Kopie (Tar_Window bleibt zeitlich geordnet)
+	            FOR #Ti_I := 0 TO #Ti_Cnt - 1 DO
+	                #Tar_Sort[#Ti_I] := #Tar_Window[#Ti_I];
+	            END_FOR;
+	
+	            // Insertion-Sort aufsteigend (0..Cnt-1)
+	            FOR #Ti_I := 1 TO #Ti_Cnt - 1 DO
+	                #Tr_Key := #Tar_Sort[#Ti_I];
+	                #Ti_J := #Ti_I;
+	                WHILE #Ti_J > 0 DO
+	                    IF #Tar_Sort[#Ti_J - 1] > #Tr_Key THEN
+	                        #Tar_Sort[#Ti_J] := #Tar_Sort[#Ti_J - 1];
+	                        #Ti_J := #Ti_J - 1;
+	                    ELSE
+	                        EXIT;
+	                    END_IF;
+	                END_WHILE;
+	                #Tar_Sort[#Ti_J] := #Tr_Key;
+	            END_FOR;
+	
+	            // Preis des N-ten guenstigsten Slots
+	            #Sr_DynThresh := #Tar_Sort[#Ti_N - 1];
+	
+	            // Wirtschaftlichkeits-Deckel: Mittel der N teuersten Slots
+	            IF #Ti_Cnt > #Ti_N THEN
+	                #Tr_SumHigh := 0.0;
+	                FOR #Ti_K := (#Ti_Cnt - #Ti_N) TO (#Ti_Cnt - 1) DO
+	                    #Tr_SumHigh := #Tr_SumHigh + #Tar_Sort[#Ti_K];
+	                END_FOR;
+	                #Tr_CapEco := (#Tr_SumHigh / INT_TO_REAL(#Ti_N)) * #Ir_EfficiencyRoundtrip - #Ir_CycleCost;
+	                #Sr_EcoCap := #Tr_CapEco;
+	                #Sx_EcoCapValid := TRUE;
+	                #Sr_DynThresh := MIN(IN1 := #Sr_DynThresh, IN2 := #Tr_CapEco);
+	            END_IF;
+	        END_IF;
+	    END_IF;
+	
+	    // Wirksame globale Schwelle (jeden Zyklus)
+	    IF #Tx_DynActive AND (#Ti_N >= 1) THEN
+	        IF #Ir_MaxPriceChargeFix > 0.0 THEN
+	            #Tr_MaxPriceEff := MIN(IN1 := #Sr_DynThresh, IN2 := #Ir_MaxPriceChargeFix);
+	        ELSE
+	            #Tr_MaxPriceEff := #Sr_DynThresh;       // 0 = keine absolute Obergrenze im dynamischen Modus
+	        END_IF;
+	    ELSE
+	        #Tr_MaxPriceEff := #Ir_MaxPriceChargeFix;
+	    END_IF;
+	
+	    // ==================================================
+	    // 4b) PREISBEREICH (Transparenz): Ladebereich und Preisspanne im Planungsfenster
+	    //     Ladebereich = alle Slots im Fenster mit Preis <= globale Startgrenze
+	    // ==================================================
+	    IF #Tx_DynActive THEN
+	        #Tr_StartLimit := #Tr_MaxPriceEff;
+	    ELSE
+	        #Tr_StartLimit := #Tr_MaxPriceEff - #Ir_PriceHystOn;
+	    END_IF;
+	
+	    #Tx_PlanActive := (#Ti_N >= 1)
+	                      AND ((#Ir_BatterySOC < #Ir_NormalChargeSOCThreshold) OR #Sx_ChargingActive);
+	
+	    IF #Tx_PriceOk AND (#Ti_Cnt >= 1) THEN
+	        #Tr_WinMin := #Tar_Window[0];
+	        #Tr_WinMax := #Tar_Window[0];
+	        #Ti_WinMinIdx := #Ti_CurSlot;
+	        FOR #Ti_I := 0 TO #Ti_Cnt - 1 DO
+	            IF #Tar_Window[#Ti_I] < #Tr_WinMin THEN
+	                #Tr_WinMin := #Tar_Window[#Ti_I];
+	                #Ti_WinMinIdx := #Ti_CurSlot + #Ti_I;
+	            END_IF;
+	            IF #Tar_Window[#Ti_I] > #Tr_WinMax THEN
+	                #Tr_WinMax := #Tar_Window[#Ti_I];
+	            END_IF;
+	
+	            IF #Tx_PlanActive AND (#Tar_Window[#Ti_I] <= #Tr_StartLimit) THEN
+	                IF #Ti_PlanSlots = 0 THEN
+	                    #Ti_PlanFirstIdx := #Ti_CurSlot + #Ti_I;
+	                    #Tr_PlanMin := #Tar_Window[#Ti_I];
+	                    #Tr_PlanMax := #Tar_Window[#Ti_I];
+	                ELSE
+	                    IF #Tar_Window[#Ti_I] < #Tr_PlanMin THEN
+	                        #Tr_PlanMin := #Tar_Window[#Ti_I];
+	                    END_IF;
+	                    IF #Tar_Window[#Ti_I] > #Tr_PlanMax THEN
+	                        #Tr_PlanMax := #Tar_Window[#Ti_I];
+	                    END_IF;
+	                END_IF;
+	                #Ti_PlanSlots := #Ti_PlanSlots + 1;
+	            END_IF;
+	        END_FOR;
+	
+	        // Spreizung und Wirtschaftlichkeits-Marge (Transparenz)
+	        #Tr_PriceSpread := #Tr_WinMax - #Tr_WinMin;
+	        IF #Tx_DynActive AND (#Ti_N >= 1) AND #Sx_EcoCapValid THEN
+	            #Tr_EcoMargin := #Sr_EcoCap - #Tr_WinMin;
+	            #Tx_SpreadTooSmall := (#Tr_EcoMargin < 0.0);
+	        END_IF;
+	    END_IF;
+	
+	    // ==================================================
+	    // 4c) UEBERBRUECKUNGSLADUNG
+	    //     Laeuft der Speicher vor dem naechsten geplanten Ladeslot leer (Reserve-SOC),
+	    //     wird die Schwelle auf die guenstigsten Slots VOR dem Leerlauf angehoben.
+	    // ==================================================
+	    IF #Ix_UseBridging AND #Tx_DynActive AND (#Ti_N >= 1) AND (#Ti_Cnt >= 2) THEN
+	
+	        // P0 = erster geplanter Ladeslot im Fenster (Preis <= globale Schwelle), sonst Fensterende
+	        #Ti_P0 := #Ti_Cnt;
+	        FOR #Ti_I := 0 TO #Ti_Cnt - 1 DO
+	            IF #Tar_Window[#Ti_I] <= #Tr_MaxPriceEff THEN
+	                #Ti_P0 := #Ti_I;
+	                EXIT;
+	            END_IF;
+	        END_FOR;
+	        IF #Ti_P0 < #Ti_Cnt THEN
+	            #Ti_SlotsToNext := #Ti_P0;
+	        END_IF;
+	
+	        // Nur wenn der aktuelle Slot kein geplanter Ladeslot ist
+	        IF #Ti_P0 >= 1 THEN
+	            // Energie im Speicher oberhalb der Reserve [kWh]
+	            #Tr_EAvail := MAX(IN1 := (#Ir_BatterySOC - #Ir_ReserveSOC) / 100.0 * #Ir_BatteryCapacity_kWh,
+	                              IN2 := 0.0);
+	
+	            // Verbrauch bis zum naechsten geplanten Laden aufsummieren (Lastprofil, sonst Ersatzlast)
+	            #Tr_Cum := 0.0;
+	            #Ti_SEmpty := -1;
+	            FOR #Ti_I := 0 TO #Ti_P0 - 1 DO
+	                #Ti_Idx := (#Ti_CurSlot + #Ti_I) MOD 96;
+	                #Tr_L := #Sar_LoadProfile[#Ti_Idx];
+	                IF #Tr_L <= 0.0 THEN
+	                    #Tr_L := #Ir_BaseLoad_kW;
+	                END_IF;
+	                #Tr_Cum := #Tr_Cum + #Tr_L * 0.25 / #Tr_EtaCh;      // aus dem Speicher entnommene Energie
+	                IF (#Ti_SEmpty < 0) AND (#Tr_Cum > #Tr_EAvail) THEN
+	                    #Ti_SEmpty := #Ti_I;
+	                END_IF;
+	            END_FOR;
+	
+	            // Speicher laeuft vor dem naechsten geplanten Laden leer
+	            IF #Ti_SEmpty >= 0 THEN
+	                #Tx_BridgeEval := TRUE;
+	                #Ti_SlotsToEmpty := #Ti_SEmpty;
+	                #Tr_BridgeEnergy := MAX(IN1 := #Tr_Cum - #Tr_EAvail, IN2 := 0.0);
+	
+	                // Fenster A = Slots bis zum Leerlauf (inklusive), benoetigte Ladeslots M
+	                #Ti_CntA := MIN(IN1 := #Ti_SEmpty + 1, IN2 := #Ti_P0);
+	                #Tr_X := MIN(IN1 := #Tr_BridgeEnergy / (#Tr_PPlan * 0.25 * #Tr_EtaCh), IN2 := 192.0);
+	                #Ti_M := DINT_TO_INT(CEIL(#Tr_X));
+	                #Ti_M := MIN(IN1 := #Ti_M, IN2 := #Ti_N);
+	                #Ti_M := MIN(IN1 := #Ti_M, IN2 := #Ti_CntA);
+	
+	                IF #Ti_M >= 1 THEN
+	                    #Tx_BridgeRecalc := #Tx_Recalc
+	                                        OR (#Ti_CntA <> #Si_LastCntA)
+	                                        OR (#Ti_M <> #Si_LastM)
+	                                        OR (#Ti_P0 <> #Si_LastP0);
+	
+	                    IF #Tx_BridgeRecalc THEN
+	                        #Si_LastCntA := #Ti_CntA;
+	                        #Si_LastM := #Ti_M;
+	                        #Si_LastP0 := #Ti_P0;
+	
+	                        // M guenstigste Preise im Fenster A (Teil-Selection-Sort auf Kopie)
+	                        FOR #Ti_I := 0 TO #Ti_CntA - 1 DO
+	                            #Tar_SortA[#Ti_I] := #Tar_Window[#Ti_I];
+	                        END_FOR;
+	                        FOR #Ti_I := 0 TO #Ti_M - 1 DO
+	                            #Ti_K := #Ti_I;
+	                            FOR #Ti_J := #Ti_I + 1 TO #Ti_CntA - 1 DO
+	                                IF #Tar_SortA[#Ti_J] < #Tar_SortA[#Ti_K] THEN
+	                                    #Ti_K := #Ti_J;
+	                                END_IF;
+	                            END_FOR;
+	                            #Tr_Key := #Tar_SortA[#Ti_I];
+	                            #Tar_SortA[#Ti_I] := #Tar_SortA[#Ti_K];
+	                            #Tar_SortA[#Ti_K] := #Tr_Key;
+	                        END_FOR;
+	                        #Sr_BridgeThresh := #Tar_SortA[#Ti_M - 1];
+	
+	                        // Wirtschaftlichkeits-Deckel: Durchschnittspreis im ungedeckten Zeitraum [SEmpty, P0)
+	                        #Tr_SumUncov := 0.0;
+	                        FOR #Ti_I := #Ti_SEmpty TO #Ti_P0 - 1 DO
+	                            #Tr_SumUncov := #Tr_SumUncov + #Tar_Window[#Ti_I];
+	                        END_FOR;
+	                        #Tr_AvgUncov := #Tr_SumUncov / INT_TO_REAL(#Ti_P0 - #Ti_SEmpty);
+	                        #Tr_CapBridge := #Tr_AvgUncov * #Ir_EfficiencyRoundtrip - #Ir_CycleCost;
+	                        #Sr_BridgeThresh := MIN(IN1 := #Sr_BridgeThresh, IN2 := #Tr_CapBridge);
+	                        IF #Ir_MaxPriceChargeFix > 0.0 THEN
+	                            #Sr_BridgeThresh := MIN(IN1 := #Sr_BridgeThresh, IN2 := #Ir_MaxPriceChargeFix);
+	                        END_IF;
+	                    END_IF;
+	
+	                    #Tr_BridgeThr := #Sr_BridgeThresh;
+	                    #Ti_BridgeSlots := #Ti_M;
+	
+	                    // Schwelle anheben (nie absenken)
+	                    IF #Tr_BridgeThr > #Tr_MaxPriceEff THEN
+	                        #Tr_MaxPriceEff := #Tr_BridgeThr;
+	                        #Tx_BridgeAct := TRUE;
+	                    END_IF;
+	                END_IF;
+	            END_IF;
+	        END_IF;
+	    END_IF;
+	
+	    // Nicht ausgewertet: Zwischenspeicher verwerfen, damit beim naechsten Mal neu gerechnet wird
+	    IF NOT #Tx_BridgeEval THEN
+	        #Si_LastCntA := -1;
+	    END_IF;
+	
+	    // ==================================================
+	    // 5) HARTER SOC-BLOCK (mit Hysterese)
+	    // ==================================================
+	    IF #Ir_BatterySOC >= #Ir_MaxSOC THEN
+	        #Sx_SocBlockActive := TRUE;
+	    END_IF;
+	
+	    IF #Sx_SocBlockActive AND (#Ir_BatterySOC <= (#Ir_MaxSOC - #Ir_SocHyst)) THEN
+	        #Sx_SocBlockActive := FALSE;
+	    END_IF;
+	
+	    IF #Sx_SocBlockActive THEN
+	        #Sx_ChargingActive := FALSE;
+	        #Sx_ForceActive := FALSE;
+	        #Stmr_Start(IN := FALSE, PT := #It_DebounceOnTime);
+	        #Stmr_Stop(IN := FALSE, PT := #It_DebounceOffTime);
+	        #Ts_Reason := 'SOC >= MaxSOC (hard block)';
+	
+	    ELSE
+	        // ==============================================
+	        // 6) FORCE-CHARGE
+	        // ==============================================
+	        IF #Ix_ForceChargeAboveMaxPrice
+	            AND (#Ir_BatterySOC <= #Ir_MinSOC)
+	            AND #Ix_ChargerReady
+	            AND NOT #Sx_ForceActive THEN
+	
+	            #Sx_ForceActive := TRUE;
+	            #Sr_ForceStartSOC := #Ir_BatterySOC;
+	            #Sr_ForceTarget := #Sr_ForceStartSOC + #Ir_ForceChargeSoCIncrease;
+	            IF #Sr_ForceTarget > #Ir_MaxSOC THEN
+	                #Sr_ForceTarget := #Ir_MaxSOC;
+	            END_IF;
+	            #Sx_ChargingActive := TRUE;
+	        END_IF;
+	
+	        // Force beendet: Ladung stoppen, normale Logik entscheidet neu
+	        IF #Sx_ForceActive AND (#Ir_BatterySOC >= #Sr_ForceTarget) THEN
+	            #Sx_ForceActive := FALSE;
+	            #Sx_ChargingActive := FALSE;
+	        END_IF;
+	
+	        IF #Sx_ForceActive AND NOT #Ix_ChargerReady THEN
+	            #Sx_ForceActive := FALSE;
+	        END_IF;
+	
+	        // ==============================================
+	        // 7) PREISLOGIK MIT HYSTERESE
+	        //    dynamisch: Start bei Preis <= Schwelle (inkl. Ueberbrueckung)
+	        //    fest:      Start bei Preis <= Schwelle - PriceHystOn
+	        // ==============================================
+	        IF #Tx_DynActive THEN
+	            #Tr_StartLimit := #Tr_MaxPriceEff;
+	        ELSE
+	            #Tr_StartLimit := #Tr_MaxPriceEff - #Ir_PriceHystOn;
+	        END_IF;
+	
+	        #Tx_PriceStartCond := #Tx_PriceOk AND (#Tr_CurrentPrice <= #Tr_StartLimit);
+	        #Tx_PriceKeepCond := #Tx_PriceOk AND (#Tr_CurrentPrice <= (#Tr_MaxPriceEff + #Ir_PriceHystOff));
+	        // Ueberbrueckungsladung darf auch oberhalb der NormalThreshold starten (Bedarf ist der Grund)
+	        #Tx_StartAllowedBySoc := (#Ir_BatterySOC < #Ir_NormalChargeSOCThreshold) OR #Tx_BridgeAct;
+	
+	        // ==============================================
+	        // 8) START / STOP LOGIK
+	        // ==============================================
+	        #Stmr_Start(IN := #Ix_ChargerReady
+	                          AND NOT #Sx_ChargingActive
+	                          AND ((#Tx_PriceStartCond AND #Tx_StartAllowedBySoc) OR #Sx_ForceActive),
+	                    PT := #It_DebounceOnTime);
+	
+	        #Stmr_Stop(IN := #Sx_ChargingActive
+	                         AND NOT #Sx_ForceActive
+	                         AND (NOT #Tx_PriceKeepCond OR NOT #Ix_ChargerReady),
+	                   PT := #It_DebounceOffTime);
+	
+	        IF #Stmr_Start.Q THEN
+	            #Sx_ChargingActive := TRUE;
+	        END_IF;
+	
+	        IF #Stmr_Stop.Q THEN
+	            #Sx_ChargingActive := FALSE;
+	        END_IF;
+	
+	        // ==============================================
+	        // 9) LEISTUNG / STATUS
+	        // ==============================================
+	        IF #Sx_ChargingActive AND #Ix_ChargerReady THEN
+	
+	            IF #Sx_ForceActive THEN
+	                #Tr_PReq := #Ir_ForcePower_kW;
+	            ELSE
+	                #Tr_PReq := #Ir_ChargePowerMax_kW;
+	                // lineare Reduktion von TaperStartSOC bis MaxSOC (min. 10 %)
+	                IF (#Ir_BatterySOC > #Ir_TaperStartSOC) AND (#Ir_MaxSOC > #Ir_TaperStartSOC) THEN
+	                    #Tr_Frac := (#Ir_MaxSOC - #Ir_BatterySOC) / (#Ir_MaxSOC - #Ir_TaperStartSOC);
+	                    #Tr_Frac := MAX(IN1 := #Tr_Frac, IN2 := 0.10);
+	                    #Tr_Frac := MIN(IN1 := #Tr_Frac, IN2 := 1.0);
+	                    #Tr_PReq := #Tr_PReq * #Tr_Frac;
+	                END_IF;
+	            END_IF;
+	
+	            // Begrenzung: BMS-Limit und Netzlimit abzueglich Hauslast
+	            #Tr_PAvail := MIN(IN1 := #Tr_PReq,
+	                              IN2 := MIN(IN1 := #Ir_BmsChargeLimit_kW,
+	                                         IN2 := #Ir_GridLimit_kW - #Ir_HouseLoad_kW));
+	
+	            IF #Tr_PAvail >= #Ir_MinChargePower_kW THEN
+	                #Tx_ChargeEnable := TRUE;
+	                #Tr_ChargePower := #Tr_PAvail;
+	                IF #Sx_ForceActive THEN
+	                    #Ts_Reason := 'ForceCharge aktiv (Ziel siehe Or_ForceTargetSOC)';
+	                ELSIF #Tx_BridgeAct THEN
+	                    #Ts_Reason := 'Ueberbrueckungsladung (Speicher wuerde vor naechstem Laden leerlaufen)';
+	                ELSIF #Ix_UseDynamicPrice AND NOT #Tx_PriceOk THEN
+	                    #Ts_Reason := 'Laden - Preisdaten ungueltig, Fallback feste Schwelle';
+	                ELSE
+	                    #Ts_Reason := '';
+	                END_IF;
+	            ELSE
+	                #Ts_Reason := 'Keine Ladeleistung (Netzlimit/BMS-Limit)';
+	            END_IF;
+	
+	        ELSE
+	            IF NOT #Ix_ChargerReady THEN
+	                #Ts_Reason := 'Charger not ready';
+	            ELSIF NOT #Tx_PriceOk THEN
+	                #Ts_Reason := 'Preisdaten ungueltig - kein Start';
+	            ELSIF NOT #Tx_StartAllowedBySoc THEN
+	                #Ts_Reason := 'SOC >= NormalThreshold - kein Start';
+	            ELSIF NOT #Tx_PriceStartCond THEN
+	                IF #Tx_BridgeAct THEN
+	                    #Ts_Reason := 'Ueberbrueckung geplant - warte auf guenstigen Slot';
+	                ELSIF #Tx_DynActive AND (#Ir_MaxPriceChargeFix > 0.0) AND (#Tr_WinMin > #Ir_MaxPriceChargeFix) THEN
+	                    #Ts_Reason := 'Alle Preise ueber Obergrenze Ir_MaxPriceChargeFix - kein Laden';
+	                ELSIF #Tx_SpreadTooSmall THEN
+	                    #Ts_Reason := 'Spreizung zu klein (Verluste > Ersparnis) - kein Laden';
+	                ELSE
+	                    #Ts_Reason := 'Preis ueber Schwelle - warte';
+	                END_IF;
+	            ELSE
+	                #Ts_Reason := 'Idle / Debounce';
+	            END_IF;
+	        END_IF;
+	    END_IF;
+	END_IF;
+	
+	
+	// ======================================================
+	// 10) AUSGAENGE SCHREIBEN (einziger Schreibzugriff, Ausgaenge werden nie gelesen)
+	// ======================================================
+	#Ox_ChargeEnable := #Tx_ChargeEnable;
+	#Or_ChargePower_kW := #Tr_ChargePower;
+	#Os_ReasonStop := #Ts_Reason;
+	#Or_MaxPriceChargeEff := #Tr_MaxPriceEff;
+	#Or_CurrentPrice := #Tr_CurrentPrice;
+	#Or_PvCredit_kWh := #Tr_PvCredit;
+	#Oi_SlotsNeeded := #Ti_SlotsNeeded;
+	#Ox_PriceDataOk := #Tx_PriceOk;
+	#Ox_DynActive := #Tx_DynActive;
+	#Ox_ParamError := #Tx_ParamError;
+	#Ox_ForceActive := #Sx_ForceActive;
+	#Or_ForceTargetSOC := #Sr_ForceTarget;
+	#Oi_TimeRc := #Ti_TimeRc;
+	#Oi_SlotIndex := #Ti_SlotIndex;
+	#Or_PlanPriceMin := #Tr_PlanMin;
+	#Or_PlanPriceMax := #Tr_PlanMax;
+	#Oi_PlanSlots := #Ti_PlanSlots;
+	#Or_WindowPriceMin := #Tr_WinMin;
+	#Or_WindowPriceMax := #Tr_WinMax;
+	#Or_PriceSpread := #Tr_PriceSpread;
+	#Or_EcoMargin := #Tr_EcoMargin;
+	#Ox_SpreadTooSmall := #Tx_SpreadTooSmall;
+	#Oi_WindowMinIdx := #Ti_WinMinIdx;
+	#Oi_PlanFirstIdx := #Ti_PlanFirstIdx;
+	#Oi_ValidSlots := #Ti_ValidSlots;
+	#Ox_TomorrowOk := #Tx_TomorrowOk;
+	#Ox_BridgeActive := #Tx_BridgeAct;
+	#Oi_SlotsToEmpty := #Ti_SlotsToEmpty;
+	#Oi_SlotsToNextCharge := #Ti_SlotsToNext;
+	#Or_BridgeEnergy_kWh := #Tr_BridgeEnergy;
+	#Or_BridgeThreshold := #Tr_BridgeThr;
+	#Oi_BridgeSlots := #Ti_BridgeSlots;
+	#Oi_ProfileLearned := #Si_ProfLearned;
+	
+	
+END_FUNCTION_BLOCK
+

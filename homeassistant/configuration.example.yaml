@@ -1,0 +1,15 @@
+# Beispiel: relevante Einbindungen der Home-Assistant-configuration.yaml fuer die Ladelogik.
+# Pfade an die eigene Ablage anpassen (hier: Dateien liegen unter /config/...).
+
+default_config:
+
+automation: !include automations.yaml     # enthaelt die Automationen aus homeassistant/automations/
+
+# Strompreise aus der EPEX-Spot-Integration als 192 Sensoren (epex_price_0 .. epex_price_191)
+template: !include templates/strompreise.yaml
+
+# Modbus-TCP zum Kostal-Wechselrichter (siehe modbus/modbus.example.yaml)
+modbus: !include modbus.yaml
+
+# Die Verbindung zur SPS (S7 PLC, HACS-Integration) wird ueber die Oberflaeche eingerichtet,
+# der Eintrag s7plc_export_ladelogik.yaml dokumentiert nur die benoetigten Entitaeten.

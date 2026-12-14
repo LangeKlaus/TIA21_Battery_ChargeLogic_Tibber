@@ -1,0 +1,8 @@
+# TIA-Portal-Quellen (SCL / DB) mit Windows-Zeilenenden
+*.scl text eol=crlf
+*.db  text eol=crlf
+# Rest mit LF
+*.md   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.txt  text eol=lf

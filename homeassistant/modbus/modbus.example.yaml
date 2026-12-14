@@ -1,0 +1,17 @@
+# Beispiel: Modbus-TCP zum Kostal-Wechselrichter (G1). host anpassen.
+# Struktur aus der produktiven Konfiguration abgeleitet; Einrueckung beim Einfuegen pruefen.
+- name: modbus_Kostal
+  type: tcp
+  host: <KOSTAL-IP>
+  port: 1502
+  sensors:
+    # Ruecklesen der Ladevorgabe aus Register 1034 (Float32, Low-Word zuerst)
+    - name: Kostal battery_charge_power_Watt
+      scan_interval: 10
+      slave: 71
+      address: 1034
+      input_type: holding
+      data_type: float32
+      swap: word
+      unit_of_measurement: W
+      unique_id: Kostal_battery_charge_power_Watt

@@ -1,0 +1,25 @@
+# Geheimnisse (Home Assistant)
+secrets.yaml
+*.pem
+*.key
+.storage/
+home-assistant*.log*
+
+# TIA-Portal-Projektordner (nur Quellen in plc/src versionieren)
+*.ap21
+*.zap21
+*.zap20
+IM/
+Logs/
+UserFiles/
+System/
+XRef/
+AdditionalFiles/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

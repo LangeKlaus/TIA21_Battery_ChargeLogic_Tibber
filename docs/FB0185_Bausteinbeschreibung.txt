@@ -1,0 +1,267 @@
+FB0185_ChargeLogic_Tibber - Ladelogik für Heimspeicher (Tibber-Viertelstundenpreise)
+TIA Portal / S7-1500 (SCL), Version 2.6, Stand 14.12.2026
+================================================================================
+
+1. ZWECK
+--------
+Der Baustein gibt ein Laden des Heimspeichers frei, wenn der Strompreis der aktuellen Viertelstunde
+günstig genug ist. Er liefert Freigabe und Ladeleistung (kW). Die Ansteuerung des Wechselrichters
+(Kostal G1, Modbus-Register 1034) erfolgt über Home Assistant, der die SPS-Werte liest.
+
+2. ABLAUF (je Zyklus)
+--------------------
+0) Arbeitsvariablen vorbelegen, Parameter prüfen, Uhrzeit lesen (RD_LOC_T), Lastprofil lernen.
+1) Automatik aus / Parameterfehler: alles aus.
+2) Preisfenster aus dem Array kopieren, Preise für morgen erkennen.
+3) Benötigte Viertelstunden bis MaxSOC berechnen (optional mit PV-Gutschrift).
+4) Dynamische Preisschwelle (Rang) mit Wirtschaftlichkeits-Deckel, Preisbereich, Spreizung.
+4c) Überbrückungsladung, wenn der Speicher vor dem nächsten geplanten Laden leerlaufen würde.
+5) Harter SOC-Block mit Hysterese, 6) Zwangsladen, 7) Preislogik, 8) Start/Stop mit Entprellung,
+9) Leistung (BMS-Limit, Netzlimit, Taper) und Statustext, 10) Ausgänge schreiben (einziger Schreibzugriff).
+
+3. EINBINDEN
+------------
+1. Datei als externe Quelle importieren ("Bausteine aus Quelle generieren").
+2. Aufruf mit Instanz-DB, Iar_Prices := "DB0089_HA_Strompreise".Preis (192 Real). Iar_Prices ist ein
+   reiner Eingang (siehe 5.10). Ir_HouseLoad_kW, Ir_BatterySOC und die Freigaben verschalten.
+3. Remanenz: Sar_LoadProfile im Instanz-DB remanent setzen und nach jedem Neuerzeugen des DB prüfen.
+4. In den CPU-Eigenschaften die lokale Zeitzone Berlin mit Sommerzeit einstellen.
+5. Nicht während eines Ladevorgangs einspielen (Instanz-DB wird bei Schnittstellenänderung neu erzeugt).
+
+4. SCHNITTSTELLE
+----------------
+Die Gruppe steht im Kommentar der ersten Variable in eckigen Klammern, z.B. [Messwerte].
+
+4.1 Eingänge (Name, Typ, Vorgabe, Bedeutung)
+
+  --- Steuerung ---
+  Ix_EnableAutoCharge            Bool      -        Freigabe Automatik (dominant, FALSE = alles aus)
+  Ix_ChargerReady                Bool      -        Wechselrichter/Ladegerät bereit
+  Ix_ForceChargeAboveMaxPrice    Bool      -        Zwangsladen bei SOC <= MinSOC erlaubt (egal welcher Preis)
+  Ix_UseDynamicPrice             Bool      TRUE     TRUE = dynamische Rang-Schwelle, FALSE = feste Schwelle
+  Ix_UsePvForecast               Bool      FALSE    PV-Prognose beim Ladebedarf als Gutschrift berücksichtigen (FALSE = wie bisher)
+  Ix_UseBridging                 Bool      TRUE     Überbrückungsladung: vorab günstig laden, wenn Speicher vor dem nächsten geplanten Laden leerlaufen würde
+
+  --- Messwerte ---
+  Ir_BatterySOC                  Real      -        Ladestand der Batterie [%]
+  Ir_HouseLoad_kW                Real      -        [kW] Last, die der Speicher decken würde: Hausverbrauch minus PV (nicht negativ), ohne Speicherladung; 0 wenn unbekannt
+  Ir_BmsChargeLimit_kW           Real      1000.0   Ladelimit vom BMS [kW], 1000 = nicht genutzt
+
+  --- SOC-Grenzen ---
+  Ir_MinSOC                      Real      10.0     [%] Zwangsladen bei SOC <= MinSOC
+  Ir_ReserveSOC                  Real      15.0     [%] bis hierhin darf der Speicher bis zum nächsten Laden entladen werden
+  Ir_NormalChargeSOCThreshold    Real      60.0     [%] normales Laden nur starten, wenn SOC darunter (Überbrückungsladung ausgenommen)
+  Ir_TaperStartSOC               Real      90.0     [%] ab hier Ladeleistung linear reduzieren bis MaxSOC
+  Ir_MaxSOC                      Real      100.0    [%] hartes Ladeende
+  Ir_SocHyst                     Real      3.0      [%] Hysterese: SOC-Block erst bei MaxSOC - SocHyst wieder frei
+  Ir_ForceChargeSoCIncrease      Real      10.0     [%] Force lädt nur diese SOC-Spanne
+
+  --- Preis / Planung ---
+  Ir_MaxPriceChargeFix           Real      0.3      fester Modus: Ladeschwelle; dynamischer Modus: absolute Obergrenze, 0 = keine Obergrenze (Einheit der Preise)
+  Ir_PriceHystOn                 Real      0.005    Start-Hysterese, nur im festen Modus (Einheit der Preise)
+  Ir_PriceHystOff                Real      0.01     Keep-Hysterese: weiterladen bis Schwelle + Wert (Einheit der Preise)
+  Ir_CycleCost                   Real      0.03     Verschleißkosten pro kWh (Einheit der Preise)
+  Ii_HorizonSlots                Int       96       Planungshorizont in Viertelstunden (96 = 24 h)
+  Ii_TomorrowEarliestSlot        Int       52       frühester Slot, ab dem Preise für morgen erwartet werden (52 = 13:00, 0 = Zeitregel aus)
+  Ii_PriceSlotsValid             Int       192      max. nutzbare Preise im Array (192 = heute + morgen; Preise für morgen werden automatisch erkannt)
+  Iar_Prices                     Array     -        Preise je Viertelstunde (Index 0 = heute 00:00 ... 95 = 23:45, 96..191 = morgen), nur Eingang: Baustein schreibt nie ins Array
+
+  --- Anlage / Leistung ---
+  Ir_BatteryCapacity_kWh         Real      10.0     nutzbare Batteriekapazität [kWh]
+  Ir_ChargePowerMax_kW           Real      5.0      maximale Ladeleistung der Batterie (DC) [kW]
+  Ir_ForcePower_kW               Real      1.0      [kW] Ladeleistung im Force-Betrieb
+  Ir_MinChargePower_kW           Real      0.1      [kW] unter diesem Wert wird nicht freigegeben
+  Ir_EfficiencyRoundtrip         Real      0.9      Gesamtwirkungsgrad Laden + Entladen (0..1)
+  Ir_GridLimit_kW                Real      10.0     maximale Netzbezugsleistung [kW]
+
+  --- Lastprognose ---
+  Ir_BaseLoad_kW                 Real      0.5      [kW] Ersatz-Last für Viertelstunden, in denen noch kein Lastprofil gelernt wurde
+  Ir_LoadLearnRate               Real      0.2      Lernrate Lastprofil (0..1], 0.2 = ein neuer Tag zählt zu 20 %
+
+  --- PV-Prognose ---
+  Ir_PvForecastToday_kWh         Real      0.0      [kWh] PV-Prognose heute, noch verbleibend (z.B. Forecast.Solar); negativ/ungültig = 0
+  Ir_PvForecastTomorrow_kWh      Real      0.0      [kWh] PV-Prognose morgen (gesamt); wird nur gezählt, wenn das Planungsfenster morgen Mittag erreicht
+  Ir_PvUsableFactor              Real      0.5      [0..1] Anteil der PV-Prognose, der den Speicher erreicht (Abzug für Hauslast und Prognosefehler)
+
+  --- Zeiten ---
+  It_DebounceOnTime              Time      T#10S    Entprellzeit Start
+  It_DebounceOffTime             Time      T#1M     Entprellzeit Stopp
+
+4.2 Ausgänge (Name, Typ, Bedeutung)
+
+  --- Ergebnis ---
+  Ox_ChargeEnable                Bool      Laden freigegeben
+  Or_ChargePower_kW              Real      Ladeleistung-Sollwert (positiv) [kW]
+  Os_ReasonStop                  String    Statustext / Grund für Nicht-Laden
+
+  --- Status ---
+  Ox_ParamError                  Bool      Parameter unplausibel, Laden gesperrt
+  Ox_PriceDataOk                 Bool      Preisdaten gültig und Uhrzeit gelesen
+  Ox_DynActive                   Bool      dynamische Schwelle aktiv (sonst feste Schwelle)
+  Ox_ForceActive                 Bool      Zwangsladen läuft
+  Or_ForceTargetSOC              Real      Ziel-SOC des laufenden/letzten Zwangsladens [%]
+
+  --- Preisplanung ---
+  Or_CurrentPrice                Real      Preis der aktuellen Viertelstunde
+  Or_MaxPriceChargeEff           Real      wirksame Preisschwelle inkl. Überbrückung (Einheit der Preise)
+  Or_PvCredit_kWh                Real      PV-Gutschrift, die vom Netz-Ladebedarf abgezogen wurde [kWh]
+  Oi_SlotsNeeded                 Int       benötigte Viertelstunden bis MaxSOC
+  Or_PlanPriceMin                Real      günstigster Preis im Ladebereich des Planungsfensters (0 = kein Laden geplant)
+  Or_PlanPriceMax                Real      höchster Preis, zu dem noch geladen würde (0 = kein Laden geplant)
+  Oi_PlanSlots                   Int       Anzahl Viertelstunden im Ladebereich (Preis <= globale Startgrenze)
+  Or_WindowPriceMin              Real      niedrigster Preis im Planungsfenster (Kontext)
+  Or_WindowPriceMax              Real      höchster Preis im Planungsfenster (Kontext)
+  Or_PriceSpread                 Real      Spreizung im Planungsfenster: höchster minus niedrigster Preis (Einheit der Preise)
+  Or_EcoMargin                   Real      Wirtschaftlichkeits-Marge: Deckel minus günstigster Preis im Fenster; negativ = Spreizung deckt die Verluste nicht (0 = nicht berechnet)
+  Oi_WindowMinIdx                Int       Array-Index (Preis[...]) des niedrigsten Preises im Fenster (Diagnose: 0..95 heute, 96..191 morgen)
+  Oi_PlanFirstIdx                Int       Array-Index des ersten Ladeslots im Fenster (-1 = keiner)
+  Ox_SpreadTooSmall              Bool      Spreizung zu klein: Verluste (Wirkungsgrad + Zykluskosten) übersteigen die Ersparnis, es wird nicht geladen
+  Oi_ValidSlots                  Int       tatsächlich genutzte Preise im Array (96 = nur heute, 192 = heute + morgen)
+  Ox_TomorrowOk                  Bool      Preise für morgen erkannt (Array-Hälfte 96..191 unterscheidet sich von heute)
+
+  --- Überbrückungsladung ---
+  Ox_BridgeActive                Bool      Überbrückungsladung hebt die Preisschwelle an
+  Oi_SlotsToEmpty                Int       Viertelstunden bis Reserve-SOC erreicht (-1 = reicht bis zum nächsten geplanten Laden / nicht berechnet)
+  Oi_SlotsToNextCharge           Int       Viertelstunden bis zum nächsten geplanten Ladeslot (0 = jetzt, -1 = keiner im Fenster)
+  Or_BridgeEnergy_kWh            Real      Energie-Defizit bis zum nächsten geplanten Laden [kWh]
+  Or_BridgeThreshold             Real      Preisschwelle der Überbrückungsladung (0 = nicht aktiv)
+  Oi_BridgeSlots                 Int       Anzahl Viertelstunden für die Überbrückungsladung
+
+  --- Lastprofil ---
+  Oi_ProfileLearned              Int       Anzahl gelernter Viertelstunden im Lastprofil (0..96)
+
+  --- Diagnose Uhrzeit ---
+  Oi_TimeRc                      Int       RET_VAL von RD_LOC_T (0 OK, >0 Warnung, <0 Fehler)
+  Oi_SlotIndex                   Int       aktueller Viertelstunden-Slot 0..95 (-1 = unbekannt)
+
+5. FUNKTIONEN IM DETAIL
+-----------------------
+5.1 Preisfenster und Preise für morgen
+  Index 0 = heute 00:00 bis 95 = 23:45, 96..191 = morgen. Das Fenster beginnt immer beim aktuellen Slot.
+  Nach Mitternacht steht in 96..191 zunächst ein alter Stand. Morgen gilt daher nur, wenn
+    - die Hälfte sich von heute unterscheidet,
+    - kein Preis genau 0.0 ist (Home Assistant schreibt den DB nicht atomar),
+    - der Slot mindestens Ii_TomorrowEarliestSlot ist (52 = 13:00) und
+    - sich die Hälfte gegenüber dem vor 13:00 bzw. bei Tageswechsel gemerkten alten Stand geändert hat.
+  Wird der Baustein nach 13:00 neu geladen, fehlt der gemerkte alte Stand (nur Vergleich mit heute).
+
+5.2 Dynamische Preisschwelle
+  N = benötigte Viertelstunden = Bedarf bis MaxSOC / (P * 0,25 * Wurzel(Roundtrip)), P = min(Ladeleistung, Netzlimit).
+  Schwelle = Preis des N-ten günstigsten Slots im Fenster.
+  Deckel (Wirtschaftlichkeit) = Mittel der N teuersten Preise * Roundtrip - Zykluskosten.
+  Wirksame Schwelle = Minimum aus Schwelle, Deckel und Ir_MaxPriceChargeFix.
+  Ir_MaxPriceChargeFix = 0: im dynamischen Modus keine absolute Obergrenze (nur im festen Modus relevant).
+  Neuberechnung bei Slotwechsel, geändertem N, geänderter Datenlage und bei Preisänderungen im laufenden Slot.
+  Start: Preis <= Schwelle (dynamisch) bzw. <= Schwelle - Ir_PriceHystOn (fest); Weiterladen bis Schwelle + Ir_PriceHystOff.
+
+5.3 Bewertung der Tagesschwankung (Transparenz)
+  Or_PriceSpread    = höchster minus niedrigster Preis im Planungsfenster.
+  Or_EcoMargin      = Wirtschaftlichkeits-Deckel minus günstigster Fensterpreis.
+                      Positiv = Laden lohnt sich, negativ = Spreizung deckt die Verluste nicht.
+  Ox_SpreadTooSmall = TRUE bei negativer Marge, Status "Spreizung zu klein (Verluste > Ersparnis)".
+  Oi_WindowMinIdx / Oi_PlanFirstIdx zeigen den Array-Index des günstigsten bzw. ersten Ladeslots.
+
+5.4 Überbrückungsladung
+  P0 = erster Slot im Fenster, der laut globaler Schwelle geladen wird. Mit dem gelernten Lastprofil wird
+  gerechnet, wann die Reserve-SOC erreicht wird. Fehlt Energie bis P0, wird die Schwelle auf die M günstigsten
+  Slots vor dem Leerlauf angehoben, begrenzt durch den Durchschnittspreis im ungedeckten Zeitraum * Roundtrip
+  - Zykluskosten und Ir_MaxPriceChargeFix (wenn > 0). Die Schwelle wird nur angehoben, nie gesenkt.
+  Die Überbrückung darf auch oberhalb von Ir_NormalChargeSOCThreshold starten. Sie setzt N >= 1 voraus.
+
+5.5 Lastprofil
+  Ir_HouseLoad_kW (Hauslast, die der Speicher decken würde: Hausverbrauch minus PV, ohne Speicherladung)
+  wird je Viertelstunde gemittelt und mit Ir_LoadLearnRate in Sar_LoadProfile eingerechnet.
+  Nur vollständig beobachtete Slots werden gelernt. Bis ein Slot gelernt ist, gilt Ir_BaseLoad_kW.
+
+5.6 Zwangsladen und SOC
+  Zwangsladen bei SOC <= Ir_MinSOC (Ix_ForceChargeAboveMaxPrice), nur die Spanne Ir_ForceChargeSoCIncrease.
+  Harter SOC-Block bei SOC >= Ir_MaxSOC, frei erst bei MaxSOC - Ir_SocHyst. Normales Laden startet nur unter
+  Ir_NormalChargeSOCThreshold. Ladeleistung wird ab Ir_TaperStartSOC linear bis MaxSOC reduziert (mindestens 10 %).
+
+5.7 PV-Prognose (optional, Ix_UsePvForecast)
+  Aus (Standard): Der Baustein plant den Ladebedarf bis MaxSOC ohne PV.
+  An: Vom Energiebedarf bis MaxSOC wird eine PV-Gutschrift abgezogen:
+    Gutschrift = Faktor * (Prognose heute (Rest) + Prognose morgen), höchstens der Bedarf.
+    Morgen zählt nur, wenn die Preise für morgen gültig sind und das Fenster morgen 12:00 erreicht.
+    Ir_PvUsableFactor (0..1, Standard 0,5) deckt Hauslast und Prognosefehler ab.
+  Weniger Bedarf = weniger Slots (Oi_SlotsNeeded) und niedrigere Schwelle. Or_PvCredit_kWh zeigt die Energie.
+  Negative Prognosewerte zählen als 0. Wird der Bedarf 0, wird nicht aus dem Netz geladen.
+
+5.8 Statustexte (Os_ReasonStop)
+  - EnableAutoCharge = FALSE
+  - Parameterfehler (SOC-Schwellen/Kapazitaet/Leistung pruefen)
+  - SOC >= MaxSOC (hard block)
+  - ForceCharge aktiv (Ziel siehe Or_ForceTargetSOC)
+  - Ueberbrueckungsladung (Speicher wuerde vor naechstem Laden leerlaufen)
+  - Laden - Preisdaten ungueltig, Fallback feste Schwelle
+  - Keine Ladeleistung (Netzlimit/BMS-Limit)
+  - Charger not ready
+  - Preisdaten ungueltig - kein Start
+  - SOC >= NormalThreshold - kein Start
+  - Ueberbrueckung geplant - warte auf guenstigen Slot
+  - Alle Preise ueber Obergrenze Ir_MaxPriceChargeFix - kein Laden
+  - Spreizung zu klein (Verluste > Ersparnis) - kein Laden
+  - Preis ueber Schwelle - warte
+  - Idle / Debounce
+  Leerer Text = Laden läuft normal.
+
+5.9 Parameterprüfung (Ox_ParamError)
+  MinSOC >= NormalThreshold, NormalThreshold > MaxSOC, MaxSOC > 100, SocHyst <= 0, Kapazität <= 0,
+  Ladeleistung <= 0, Wirkungsgrad außerhalb (0..1], Horizont < 1, TomorrowEarliestSlot außerhalb 0..95,
+  PriceSlotsValid außerhalb 0..192, ReserveSOC < 0 oder >= MaxSOC, BaseLoad < 0, PvUsableFactor außerhalb 0..1,
+  LoadLearnRate außerhalb (0..1], Ir_MaxPriceChargeFix < 0.
+
+5.10 Preis-Array als reiner Eingang (seit 14.12.2026)
+  Iar_Prices war zuvor ein InOut-Parameter. Greift Home Assistant über Absolutadressen (z.B. DB89,R652) auf
+  den DB zu (Standardzugriff), während der Baustein optimierten Zugriff hat, kopiert TIA den Array
+  beim InOut am Zyklusanfang hinein und am Ende zurück. Schreibt Home Assistant dazwischen, kann der alte
+  Stand zurückgeschrieben werden (gelegentlich Nullen oder alte Werte). Als Eingang gibt es nur das Hineinkopieren.
+  Der Baustein schreibt nie ins Array.
+
+6. KOSTAL / HOME ASSISTANT
+-------------------------
+Register 1034: Float32, Funktionscode 16, Slave 71, negativ = Laden, DC-Seite, Low-Word zuerst (getestet).
+Home Assistant schreibt alle 10 s, der Wechselrichter-Timeout beträgt etwa 60 s. Die SPS bildet Watt mit
+#Charge * 1000.0 * -1.0. Beim Stopp schreibt die Automation [0,0].
+Die Sensoren epex_price_0..191 (strompreise.yaml) müssen nach lokaler Uhrzeit gefüllt sein:
+Sensor n = Tag n // 96, Zeit (n % 96) * 15 min. Fehlende Einträge liefern 0.
+
+7. CHECKLISTE INBETRIEBNAHME
+---------------------------
+[ ] CPU-Zeitzone Berlin mit Sommerzeit, Uhr stimmt (Oi_TimeRc >= 0, Oi_SlotIndex plausibel)
+[ ] Iar_Prices mit DB0089.Preis verschaltet, Oi_ValidSlots = 96 oder 192
+[ ] Ir_HouseLoad_kW beschaltet (Oi_ProfileLearned steigt Richtung 96)
+[ ] Sar_LoadProfile remanent
+[ ] Ir_BatteryCapacity_kWh, Ir_ChargePowerMax_kW, Ir_GridLimit_kW, Ir_ReserveSOC gesetzt
+[ ] Ox_ChargeEnable / Or_ChargePower_kW an Home Assistant übergeben und Kostal-Register geprüft
+
+8. ANNAHMEN UND GRENZEN
+-----------------------
+- Der Baustein wurde mit KI-Unterstützung erstellt. Vor dem Dauerbetrieb im Test prüfen.
+- Sommer-/Winterzeit: Die Preis-Sensoren müssen nach lokaler Uhrzeit (Wall-Clock) gefüllt sein, sonst stimmt
+  der Index an Umstelltagen (92/100 Viertelstunden) nicht. Die zweite 02:00-Stunde im Herbst hat keinen eigenen Slot.
+- Das Array muss um Mitternacht auf den neuen Tag umgeschaltet werden (Preis[0] = 00:00).
+- Die Wirtschaftlichkeit rechnet mit pauschalem Wirkungsgrad und Zykluskosten je kWh.
+- Die Lastprognose ist ein gelerntes Tagesprofil ohne Unterscheidung von Wochentag und Jahreszeit.
+- PV-Prognose wird nur berücksichtigt, wenn Ix_UsePvForecast = TRUE (grobe Gutschrift, kein Wetter-Modell).
+
+9. ÄNDERUNGSHISTORIE
+--------------------
+V1.1 - V1.7  Hysterese, Debounce, SOC-Block, Force-Charge (bis 06.01.2026)
+V1.8  10.10.2026  Force-Ende setzt Ladung zurück, Parameter-Prüfung, dynamische Preisschwelle,
+                  Wirtschaftlichkeits-Deckel, Fallback, Leistungsbegrenzung
+V1.9  10.10.2026  Ausgänge nur schreiben, kein RETURN, alle Variablen kommentiert
+V2.0  10.10.2026  Namenskonvention
+V2.1  10.10.2026  Ausgänge für Preisbereich (Plan/Fenster)
+V2.2  10.10.2026  Automatische Erkennung der Preise für morgen
+V2.3  14.10.2026  Überbrückungsladung, Lastprofil
+V2.4  14.10.2026  Schnittstelle gruppiert, README
+V2.5  18.10.2026  Fix = 0 ohne Obergrenze, Spreizung/Eco-Marge als Ausgänge, Diagnose-Indizes,
+                  sichere Erkennung der Morgenpreise (Zeitregel), Neuberechnung bei Preisänderung im Slot
+V2.6  18.10.2026  PV-Prognose als Gutschrift (optional); Morgenpreise nur ohne 0.0-Werte (25.10.2026)
+      14.12.2026  Iar_Prices reiner Eingang (kein Copy-out), Gruppenkennung als Präfix im Kommentar,
+                  Bausteinname FB0185_ChargeLogic_Tibber
+
+Namenskonvention: I = Input, O = Output, IO = InOut, S = Static, T = Temp;
+x = Bool, r = Real, i = Int, di = DInt, t = Time, s = String, dtl = DTL, ar = Array of Real,
+tmr = Timer. Beispiel: Ix_EnableAutoCharge = Eingang, Bool.

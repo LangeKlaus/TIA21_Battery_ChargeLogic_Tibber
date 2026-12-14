@@ -1,0 +1,29 @@
+# Schreibt die Ladevorgabe der SPS alle 10 s in Register 1034 des Kostal (Float32, Word-Swap).
+# Wert aus der SPS: Or_ChargePower_kW * 1000 * -1 (negativ = Laden, Watt, DC-Seite).
+# Laeuft produktiv (getestet), Reihenfolge der Woerter (Low-Word zuerst) am Kostal geprueft.
+alias: Battery Management - Ladeleistung an Kostal (Modbus 1034)
+triggers:
+  - seconds: /10
+    trigger: time_pattern
+conditions:
+  - condition: state
+    entity_id: binary_sensor.s7_plc_battery_charge_aktiv
+    state: 'on'
+actions:
+  - data:
+      hub: modbus_Kostal
+      slave: 71
+      address: 1034
+      value: >-
+        {{ [unpack(pack(states('sensor.s7_plc_batterie_charge_power') |
+        float(0), '>f'), '>H', offset=2) | int,
+        unpack(pack(states('sensor.s7_plc_batterie_charge_power') | float(0),
+        '>f'), '>H') | int] }}
+    action: modbus.write_register
+  - data:
+      name: Battery Management
+      message: >
+        Ent.-/Ladeleistung: {{ states('sensor.s7_plc_batterie_charge_power') }}
+        W; ++ entladen aktiv / -- laden aktiv! {{
+        states('binary_sensor.s7_plc_battery_charge_aktiv') }}
+    action: logbook.log

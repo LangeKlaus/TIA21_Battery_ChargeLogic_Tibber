@@ -1,0 +1,3268 @@
+# Strompreise: 192 Template-Sensoren nach lokaler Uhrzeit (Wall-Clock), unabhaengig von Sommer-/Winterzeit.
+# Sensor n = Preis der Viertelstunde, die an Tag (n // 96) um (n % 96) * 15 min lokal beginnt.
+# Fehlt der Eintrag (z.B. Preise fuer morgen noch nicht geliefert), liefert der Sensor 0.
+# Einbinden in configuration.yaml:  template: !include templates/strompreise.yaml
+- sensor:
+    - name: epex_price_0
+      unique_id: epex_spot_price_hour_0
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=0) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_1
+      unique_id: epex_spot_price_hour_1
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=15) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_2
+      unique_id: epex_spot_price_hour_2
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=30) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_3
+      unique_id: epex_spot_price_hour_3
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=45) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_4
+      unique_id: epex_spot_price_hour_4
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=60) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_5
+      unique_id: epex_spot_price_hour_5
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=75) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_6
+      unique_id: epex_spot_price_hour_6
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=90) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_7
+      unique_id: epex_spot_price_hour_7
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=105) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_8
+      unique_id: epex_spot_price_hour_8
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=120) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_9
+      unique_id: epex_spot_price_hour_9
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=135) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_10
+      unique_id: epex_spot_price_hour_10
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=150) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_11
+      unique_id: epex_spot_price_hour_11
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=165) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_12
+      unique_id: epex_spot_price_hour_12
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=180) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_13
+      unique_id: epex_spot_price_hour_13
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=195) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_14
+      unique_id: epex_spot_price_hour_14
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=210) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_15
+      unique_id: epex_spot_price_hour_15
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=225) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_16
+      unique_id: epex_spot_price_hour_16
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=240) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_17
+      unique_id: epex_spot_price_hour_17
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=255) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_18
+      unique_id: epex_spot_price_hour_18
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=270) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_19
+      unique_id: epex_spot_price_hour_19
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=285) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_20
+      unique_id: epex_spot_price_hour_20
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=300) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_21
+      unique_id: epex_spot_price_hour_21
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=315) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_22
+      unique_id: epex_spot_price_hour_22
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=330) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_23
+      unique_id: epex_spot_price_hour_23
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=345) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_24
+      unique_id: epex_spot_price_hour_24
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=360) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_25
+      unique_id: epex_spot_price_hour_25
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=375) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_26
+      unique_id: epex_spot_price_hour_26
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=390) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_27
+      unique_id: epex_spot_price_hour_27
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=405) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_28
+      unique_id: epex_spot_price_hour_28
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=420) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_29
+      unique_id: epex_spot_price_hour_29
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=435) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_30
+      unique_id: epex_spot_price_hour_30
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=450) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_31
+      unique_id: epex_spot_price_hour_31
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=465) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_32
+      unique_id: epex_spot_price_hour_32
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=480) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_33
+      unique_id: epex_spot_price_hour_33
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=495) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_34
+      unique_id: epex_spot_price_hour_34
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=510) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_35
+      unique_id: epex_spot_price_hour_35
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=525) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_36
+      unique_id: epex_spot_price_hour_36
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=540) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_37
+      unique_id: epex_spot_price_hour_37
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=555) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_38
+      unique_id: epex_spot_price_hour_38
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=570) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_39
+      unique_id: epex_spot_price_hour_39
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=585) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_40
+      unique_id: epex_spot_price_hour_40
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=600) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_41
+      unique_id: epex_spot_price_hour_41
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=615) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_42
+      unique_id: epex_spot_price_hour_42
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=630) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_43
+      unique_id: epex_spot_price_hour_43
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=645) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_44
+      unique_id: epex_spot_price_hour_44
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=660) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_45
+      unique_id: epex_spot_price_hour_45
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=675) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_46
+      unique_id: epex_spot_price_hour_46
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=690) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_47
+      unique_id: epex_spot_price_hour_47
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=705) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_48
+      unique_id: epex_spot_price_hour_48
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=720) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_49
+      unique_id: epex_spot_price_hour_49
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=735) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_50
+      unique_id: epex_spot_price_hour_50
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=750) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_51
+      unique_id: epex_spot_price_hour_51
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=765) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_52
+      unique_id: epex_spot_price_hour_52
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=780) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_53
+      unique_id: epex_spot_price_hour_53
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=795) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_54
+      unique_id: epex_spot_price_hour_54
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=810) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_55
+      unique_id: epex_spot_price_hour_55
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=825) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_56
+      unique_id: epex_spot_price_hour_56
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=840) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_57
+      unique_id: epex_spot_price_hour_57
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=855) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_58
+      unique_id: epex_spot_price_hour_58
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=870) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_59
+      unique_id: epex_spot_price_hour_59
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=885) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_60
+      unique_id: epex_spot_price_hour_60
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=900) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_61
+      unique_id: epex_spot_price_hour_61
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=915) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_62
+      unique_id: epex_spot_price_hour_62
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=930) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_63
+      unique_id: epex_spot_price_hour_63
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=945) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_64
+      unique_id: epex_spot_price_hour_64
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=960) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_65
+      unique_id: epex_spot_price_hour_65
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=975) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_66
+      unique_id: epex_spot_price_hour_66
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=990) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_67
+      unique_id: epex_spot_price_hour_67
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1005) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_68
+      unique_id: epex_spot_price_hour_68
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1020) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_69
+      unique_id: epex_spot_price_hour_69
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1035) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_70
+      unique_id: epex_spot_price_hour_70
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1050) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_71
+      unique_id: epex_spot_price_hour_71
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1065) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_72
+      unique_id: epex_spot_price_hour_72
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1080) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_73
+      unique_id: epex_spot_price_hour_73
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1095) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_74
+      unique_id: epex_spot_price_hour_74
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1110) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_75
+      unique_id: epex_spot_price_hour_75
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1125) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_76
+      unique_id: epex_spot_price_hour_76
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1140) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_77
+      unique_id: epex_spot_price_hour_77
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1155) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_78
+      unique_id: epex_spot_price_hour_78
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1170) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_79
+      unique_id: epex_spot_price_hour_79
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1185) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_80
+      unique_id: epex_spot_price_hour_80
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1200) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_81
+      unique_id: epex_spot_price_hour_81
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1215) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_82
+      unique_id: epex_spot_price_hour_82
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1230) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_83
+      unique_id: epex_spot_price_hour_83
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1245) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_84
+      unique_id: epex_spot_price_hour_84
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1260) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_85
+      unique_id: epex_spot_price_hour_85
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1275) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_86
+      unique_id: epex_spot_price_hour_86
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1290) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_87
+      unique_id: epex_spot_price_hour_87
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1305) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_88
+      unique_id: epex_spot_price_hour_88
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1320) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_89
+      unique_id: epex_spot_price_hour_89
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1335) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_90
+      unique_id: epex_spot_price_hour_90
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1350) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_91
+      unique_id: epex_spot_price_hour_91
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1365) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_92
+      unique_id: epex_spot_price_hour_92
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1380) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_93
+      unique_id: epex_spot_price_hour_93
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1395) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_94
+      unique_id: epex_spot_price_hour_94
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1410) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_95
+      unique_id: epex_spot_price_hour_95
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1425) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_96
+      unique_id: epex_spot_price_hour_96
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1440) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_97
+      unique_id: epex_spot_price_hour_97
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1455) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_98
+      unique_id: epex_spot_price_hour_98
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1470) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_99
+      unique_id: epex_spot_price_hour_99
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1485) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_100
+      unique_id: epex_spot_price_hour_100
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1500) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_101
+      unique_id: epex_spot_price_hour_101
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1515) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_102
+      unique_id: epex_spot_price_hour_102
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1530) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_103
+      unique_id: epex_spot_price_hour_103
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1545) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_104
+      unique_id: epex_spot_price_hour_104
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1560) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_105
+      unique_id: epex_spot_price_hour_105
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1575) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_106
+      unique_id: epex_spot_price_hour_106
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1590) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_107
+      unique_id: epex_spot_price_hour_107
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1605) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_108
+      unique_id: epex_spot_price_hour_108
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1620) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_109
+      unique_id: epex_spot_price_hour_109
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1635) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_110
+      unique_id: epex_spot_price_hour_110
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1650) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_111
+      unique_id: epex_spot_price_hour_111
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1665) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_112
+      unique_id: epex_spot_price_hour_112
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1680) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_113
+      unique_id: epex_spot_price_hour_113
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1695) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_114
+      unique_id: epex_spot_price_hour_114
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1710) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_115
+      unique_id: epex_spot_price_hour_115
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1725) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_116
+      unique_id: epex_spot_price_hour_116
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1740) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_117
+      unique_id: epex_spot_price_hour_117
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1755) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_118
+      unique_id: epex_spot_price_hour_118
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1770) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_119
+      unique_id: epex_spot_price_hour_119
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1785) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_120
+      unique_id: epex_spot_price_hour_120
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1800) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_121
+      unique_id: epex_spot_price_hour_121
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1815) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_122
+      unique_id: epex_spot_price_hour_122
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1830) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_123
+      unique_id: epex_spot_price_hour_123
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1845) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_124
+      unique_id: epex_spot_price_hour_124
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1860) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_125
+      unique_id: epex_spot_price_hour_125
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1875) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_126
+      unique_id: epex_spot_price_hour_126
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1890) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_127
+      unique_id: epex_spot_price_hour_127
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1905) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_128
+      unique_id: epex_spot_price_hour_128
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1920) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_129
+      unique_id: epex_spot_price_hour_129
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1935) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_130
+      unique_id: epex_spot_price_hour_130
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1950) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_131
+      unique_id: epex_spot_price_hour_131
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1965) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_132
+      unique_id: epex_spot_price_hour_132
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1980) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_133
+      unique_id: epex_spot_price_hour_133
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=1995) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_134
+      unique_id: epex_spot_price_hour_134
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2010) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_135
+      unique_id: epex_spot_price_hour_135
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2025) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_136
+      unique_id: epex_spot_price_hour_136
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2040) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_137
+      unique_id: epex_spot_price_hour_137
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2055) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_138
+      unique_id: epex_spot_price_hour_138
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2070) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_139
+      unique_id: epex_spot_price_hour_139
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2085) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_140
+      unique_id: epex_spot_price_hour_140
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2100) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_141
+      unique_id: epex_spot_price_hour_141
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2115) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_142
+      unique_id: epex_spot_price_hour_142
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2130) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_143
+      unique_id: epex_spot_price_hour_143
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2145) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_144
+      unique_id: epex_spot_price_hour_144
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2160) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_145
+      unique_id: epex_spot_price_hour_145
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2175) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_146
+      unique_id: epex_spot_price_hour_146
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2190) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_147
+      unique_id: epex_spot_price_hour_147
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2205) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_148
+      unique_id: epex_spot_price_hour_148
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2220) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_149
+      unique_id: epex_spot_price_hour_149
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2235) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_150
+      unique_id: epex_spot_price_hour_150
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2250) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_151
+      unique_id: epex_spot_price_hour_151
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2265) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_152
+      unique_id: epex_spot_price_hour_152
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2280) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_153
+      unique_id: epex_spot_price_hour_153
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2295) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_154
+      unique_id: epex_spot_price_hour_154
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2310) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_155
+      unique_id: epex_spot_price_hour_155
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2325) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_156
+      unique_id: epex_spot_price_hour_156
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2340) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_157
+      unique_id: epex_spot_price_hour_157
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2355) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_158
+      unique_id: epex_spot_price_hour_158
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2370) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_159
+      unique_id: epex_spot_price_hour_159
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2385) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_160
+      unique_id: epex_spot_price_hour_160
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2400) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_161
+      unique_id: epex_spot_price_hour_161
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2415) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_162
+      unique_id: epex_spot_price_hour_162
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2430) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_163
+      unique_id: epex_spot_price_hour_163
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2445) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_164
+      unique_id: epex_spot_price_hour_164
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2460) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_165
+      unique_id: epex_spot_price_hour_165
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2475) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_166
+      unique_id: epex_spot_price_hour_166
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2490) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_167
+      unique_id: epex_spot_price_hour_167
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2505) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_168
+      unique_id: epex_spot_price_hour_168
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2520) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_169
+      unique_id: epex_spot_price_hour_169
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2535) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_170
+      unique_id: epex_spot_price_hour_170
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2550) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_171
+      unique_id: epex_spot_price_hour_171
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2565) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_172
+      unique_id: epex_spot_price_hour_172
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2580) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_173
+      unique_id: epex_spot_price_hour_173
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2595) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_174
+      unique_id: epex_spot_price_hour_174
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2610) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_175
+      unique_id: epex_spot_price_hour_175
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2625) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_176
+      unique_id: epex_spot_price_hour_176
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2640) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_177
+      unique_id: epex_spot_price_hour_177
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2655) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_178
+      unique_id: epex_spot_price_hour_178
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2670) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_179
+      unique_id: epex_spot_price_hour_179
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2685) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_180
+      unique_id: epex_spot_price_hour_180
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2700) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_181
+      unique_id: epex_spot_price_hour_181
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2715) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_182
+      unique_id: epex_spot_price_hour_182
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2730) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_183
+      unique_id: epex_spot_price_hour_183
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2745) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_184
+      unique_id: epex_spot_price_hour_184
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2760) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_185
+      unique_id: epex_spot_price_hour_185
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2775) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_186
+      unique_id: epex_spot_price_hour_186
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2790) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_187
+      unique_id: epex_spot_price_hour_187
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2805) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_188
+      unique_id: epex_spot_price_hour_188
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2820) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_189
+      unique_id: epex_spot_price_hour_189
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2835) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_190
+      unique_id: epex_spot_price_hour_190
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2850) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}
+
+    - name: epex_price_191
+      unique_id: epex_spot_price_hour_191
+      unit_of_measurement: "€/kWh"
+      device_class: monetary
+      state: >
+        {% set d = state_attr('sensor.epex_spot_data_market_price','data') %}
+        {% set t = today_at('00:00') + timedelta(minutes=2865) %}
+        {% set ns = namespace(p=0) %}
+        {% if d is not none %}
+          {% for e in d %}
+            {% if ns.p == 0 and as_datetime(e.start_time) == t %}
+              {% set ns.p = e.price_per_kwh %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ ns.p }}

@@ -1,0 +1,23 @@
+// BEISPIEL (nicht kompilierfaehig ohne Anpassung): Aufruf des Bausteins im OB1/Zyklus-OB.
+// Symbolnamen (Instanz-DB, Quellen der Eingaenge) an das eigene Projekt anpassen.
+//
+// Wichtig:
+//  - Iar_Prices ist ein reiner Eingang und kommt aus DB0089 (Standardzugriff, von Home Assistant per S7 beschrieben).
+//  - Ir_HouseLoad_kW = Hausverbrauch minus PV (nicht negativ), OHNE die Speicherladung.
+//  - Die Zeile mit dem Kostal-Sollwert steht NACH dem Baustein-Aufruf.
+
+"FB0185_ChargeLogic_Tibber_DB"(
+    Ix_EnableAutoCharge  := <Freigabe Automatik>,
+    Ix_ChargerReady      := <Wechselrichter bereit>,
+    Ix_UseDynamicPrice   := TRUE,
+    Ix_UseBridging       := TRUE,
+    Ix_UsePvForecast     := FALSE,                  // optional: PV-Prognose als Gutschrift
+    Ir_BatterySOC        := <SOC in %>,
+    Ir_HouseLoad_kW      := <Hauslast ohne Speicherladung in kW>,
+    Ir_PvForecastToday_kWh    := <Forecast.Solar heute (Rest)>,
+    Ir_PvForecastTomorrow_kWh := <Forecast.Solar morgen>,
+    Iar_Prices           := "DB0089_HA_Strompreise".Preis);
+
+// Ladeleistung fuer den Kostal: Watt, negativ = Laden (Register 1034, per Home Assistant geschrieben)
+"DB0187_IOBROKER_READ".Battery_charge_power :=
+    "FB0185_ChargeLogic_Tibber_DB".Or_ChargePower_kW * 1000.0 * -1.0;
