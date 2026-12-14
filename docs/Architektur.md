@@ -10,7 +10,7 @@ flowchart TB
         SYNC[S7 PLC Integration<br/>entity_sync -> DB89,R0 .. R764]
         AUTO[Automation alle 10 s<br/>modbus.write_register 1034]
     end
-    subgraph SPS[S7-1511]
+    subgraph SPS[S7-1511 PN]
         DB89[(DB0089 Preis 0..191)]
         FB[FB0185 ChargeLogic_Tibber]
         DB187[(DB0187 Battery_charge_power)]
@@ -57,4 +57,5 @@ Bis dahin arbeitet der Baustein mit den 96 Slots von heute (`Oi_ValidSlots = 96`
 - Die SPS bildet Watt: `Or_ChargePower_kW * 1000.0 * -1.0`.
 - Home Assistant schreibt alle 10 s, solange `Battery_charge_aktiv` an ist. Der Wechselrichter fällt nach einem Timeout (laut Forumsangabe etwa 60 s,
   nicht selbst gemessen) auf seine eigene Logik zurück (Sicherheitsmechanismus bei HA-/Modbus-Ausfall).
-- Optional: eine Stopp-Automation schreibt einmalig 0 W, damit der Kostal beim Abschalten nicht bis zum Timeout weiterlädt.
+- Eine Stopp-Automation (0 W beim Abschalten) wird nicht eingesetzt: Nach Ende der Freigabe läuft der Kostal bis zum Timeout
+  mit dem letzten Sollwert weiter, danach nach seiner eigenen Logik.

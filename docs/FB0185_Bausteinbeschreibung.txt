@@ -222,7 +222,7 @@ Die Gruppe steht im Kommentar der ersten Variable in eckigen Klammern, z.B. [Mes
 -------------------------
 Register 1034: Float32, Funktionscode 16, Slave 71, negativ = Laden, DC-Seite, Low-Word zuerst (getestet).
 Home Assistant schreibt alle 10 s, der Wechselrichter-Timeout beträgt etwa 60 s. Die SPS bildet Watt mit
-#Charge * 1000.0 * -1.0. Beim Stopp schreibt die Automation [0,0].
+#Charge * 1000.0 * -1.0. Beim Abschalten läuft der Kostal bis zu seinem Timeout mit dem letzten Sollwert weiter (keine Stopp-Automation).
 Die Sensoren epex_price_0..191 (strompreise.yaml) müssen nach lokaler Uhrzeit gefüllt sein:
 Sensor n = Tag n // 96, Zeit (n % 96) * 15 min. Fehlende Einträge liefern 0.
 

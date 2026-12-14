@@ -1,6 +1,6 @@
 # TIA21 Battery ChargeLogic Tibber
 
-Preisgesteuerte Ladelogik für einen Heimspeicher (Kostal G1 / HVS) auf einer **Siemens S7-1511** (TIA Portal V21, SCL).
+Preisgesteuerte Ladelogik für einen Heimspeicher (Kostal G1 / HVS) auf einer **Siemens S7-1511 PN** (TIA Portal V21, SCL).
 Grundlage sind die **Tibber-Viertelstundenpreise** (über die EPEX-Spot-Integration in Home Assistant). Die Ansteuerung des
 Wechselrichters erfolgt über **Home Assistant** (Modbus, Register 1034).
 
@@ -47,10 +47,8 @@ Details: [docs/Architektur.md](docs/Architektur.md).
 │   ├── README.md                 Einrichtung und Fehlersuche
 │   ├── configuration.example.yaml
 │   ├── templates/strompreise.yaml          192 Preis-Sensoren (lokale Uhrzeit)
-│   ├── automations/
-│   │   ├── kostal_ladeleistung_schreiben.yaml
-│   │   └── kostal_ladevorgabe_beenden.optional.yaml
-│   ├── modbus/modbus.example.yaml
+│   ├── automations/kostal_ladeleistung_schreiben.yaml   produktive Automation
+│   ├── modbus/modbus.example.yaml          Modbus-Hub und Kostal-Register (IP als Platzhalter)
 │   └── s7plc/s7plc_export_ladelogik.yaml   Auszug der S7-PLC-Entitäten
 └── docs/
     ├── Architektur.md            Datenfluss, Array-Layout, Sommer-/Winterzeit

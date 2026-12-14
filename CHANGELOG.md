@@ -3,6 +3,11 @@
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 Versionen beziehen sich auf den Baustein `FB0185_ChargeLogic_Tibber`.
 
+## [Unreleased] - 2026-12-14
+### Geändert
+- `homeassistant/`: Automation und Modbus-Konfiguration auf den produktiven Stand gebracht (alle gelesenen Kostal-Register,
+  Automation als Eintrag der `automations.yaml`). Optionale Stopp-Automation entfernt, da nicht eingesetzt.
+
 ## [2.6] - 2026-12-14
 ### Geändert
 - `Iar_Prices` ist ein reiner Eingang (zuvor InOut). Verhindert, dass beim Copy-in/Copy-out zwischen

@@ -1,17 +1,112 @@
-# Beispiel: Modbus-TCP zum Kostal-Wechselrichter (G1). host anpassen.
-# Struktur aus der produktiven Konfiguration abgeleitet; Einrueckung beim Einfuegen pruefen.
+# Modbus-TCP zum Kostal-Wechselrichter (G1), Stand 14.12.2026, wie in Home Assistant eingesetzt.
+# Nur host (IP des Wechselrichters) anpassen. Einbinden: modbus: !include modbus.yaml
+# Example yaml: full tcp connection
 - name: modbus_Kostal
   type: tcp
   host: <KOSTAL-IP>
   port: 1502
+
+    #delay: 0
+    #message_wait_milliseconds: 30
+    #timeout: 5
   sensors:
-    # Ruecklesen der Ladevorgabe aus Register 1034 (Float32, Low-Word zuerst)
-    - name: Kostal battery_charge_power_Watt
-      scan_interval: 10
-      slave: 71
-      address: 1034
-      input_type: holding
-      data_type: float32
-      swap: word
-      unit_of_measurement: W
-      unique_id: Kostal_battery_charge_power_Watt
+  - name: Kostal battery_charge_power
+    scan_interval: 10
+    slave: 71
+    address: 1026
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: W
+
+  - name: Kostal battery_charge_current_per
+    scan_interval: 10
+    slave: 71
+    address: 1028
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: "%"
+
+  - name: Kostal battery_charge_power_per
+    scan_interval: 10
+    slave: 71
+    address: 1030
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: "%"
+
+  - name: Kostal battery_charge_current
+    scan_interval: 10
+    slave: 71
+    address: 1032
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: A
+
+  - name: Kostal battery_charge_power_Watt
+    scan_interval: 10
+    slave: 71
+    address: 1034
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: W
+    unique_id: Kostal_battery_charge_power_Watt
+
+  - name: Kostal battery_charge_power_percent
+    scan_interval: 10
+    slave: 71
+    address: 1036
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: "%"
+
+  - name: Kostal battery_max_charge_power
+    scan_interval: 10
+    slave: 71
+    address: 1038
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: W
+
+  - name: Kostal battery_max_discharge_power
+    scan_interval: 10
+    slave: 71
+    address: 1040
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: W
+
+  - name: Kostal battery_minimum_SOC
+    scan_interval: 10
+    slave: 71
+    address: 1042
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: "%"
+
+  - name: Kostal battery_maximum_SOC
+    scan_interval: 10
+    slave: 71
+    address: 1044
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: "%"
+
+  - name: Kostal battery_work_capacity
+    scan_interval: 10
+    slave: 71
+    address: 1068
+    input_type: holding
+    data_type: float32
+    swap: word
+    unit_of_measurement: Wh
+
