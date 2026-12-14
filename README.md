@@ -36,6 +36,7 @@ Details: [docs/Architektur.md](docs/Architektur.md).
 .
 ├── README.md                     Überblick
 ├── LICENSE
+├── assets/                       Icon und Social-Preview-Bild
 ├── CHANGELOG.md                  Versionsverlauf
 ├── plc/                          SPS-Seite (TIA Portal)
 │   ├── README.md                 Import, Aufruf, Hinweise
