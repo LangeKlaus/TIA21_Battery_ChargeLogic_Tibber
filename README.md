@@ -4,7 +4,7 @@ Preisgesteuerte Ladelogik für einen Heimspeicher (Kostal G1 / HVS) auf einer **
 Grundlage sind die **Tibber-Viertelstundenpreise** (über die EPEX-Spot-Integration in Home Assistant). Die Ansteuerung des
 Wechselrichters erfolgt über **Home Assistant** (Modbus, Register 1034).
 
-**Aktuelle Version:** Baustein `FB0185_ChargeLogic_Tibber` V2.6 (14.12.2026) – siehe [CHANGELOG](CHANGELOG.md).
+**Aktuelle Version:** Baustein `FB0185_ChargeLogic_Tibber` V2.7 (14.12.2026) – siehe [CHANGELOG](CHANGELOG.md).
 
 ## Funktionen
 

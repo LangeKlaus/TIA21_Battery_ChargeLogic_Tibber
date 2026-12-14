@@ -3,7 +3,7 @@ TITLE = FB0185_ChargeLogic_Tibber
 { S7_Optimized_Access := 'TRUE' }
 AUTHOR : Claude
 FAMILY : Solaranlage
-VERSION : 2.6
+VERSION : 2.7
 //Ladelogik TIA -> HVS Speicher
    VAR_INPUT 
       Ix_EnableAutoCharge : Bool;   // [Steuerung] Freigabe Automatik (dominant, FALSE = alles aus)
@@ -238,12 +238,15 @@ BEGIN
 	        - Diagnose: Oi_WindowMinIdx / Oi_PlanFirstIdx (Array-Index des guenstigsten bzw. ersten Ladeslots)
 	        - Neue Statustexte: "Spreizung zu klein" und "Alle Preise ueber Obergrenze"
 	
-	 V2.6 - 18.10.2026 (Nachtrag 25.10.2026, 14.12.2026)
-	        - Iar_Prices ist reiner Eingang (kein InOut): kein Copy-out, HA-Schreibzugriffe auf den DB werden nicht ueberschrieben
-	        - Gruppenkennung als Praefix im Kommentar [..] statt eigener Kommentarzeile (bleibt beim TIA-Export erhalten)
+	 V2.6 - 18.10.2026 (Nachtrag 25.10.2026)
 	        - Morgenpreise nur gueltig, wenn keine Preise = 0.0 enthalten sind (unvollstaendig geschriebenes Array)
 	        - PV-Prognose als Gutschrift beim Ladebedarf: Ix_UsePvForecast, Ir_PvForecastToday_kWh, Ir_PvForecastTomorrow_kWh,
 	          Ir_PvUsableFactor, Ausgang Or_PvCredit_kWh (Standard: aus)
+
+	 V2.7 - 14.12.2026
+	        - Iar_Prices ist reiner Eingang (kein InOut): kein Copy-out, HA-Schreibzugriffe auf den DB werden nicht ueberschrieben
+	        - Gruppenkennung als Praefix im Kommentar [..] statt eigener Kommentarzeile (bleibt beim TIA-Export erhalten)
+	        - Bausteinname FB0185_ChargeLogic_Tibber
 	
 	 Namenskonvention:
 	   I   = Input, O = Output, IO = InOut, S = Static, T = Temp

@@ -1,5 +1,5 @@
 FB0185_ChargeLogic_Tibber - Ladelogik für Heimspeicher (Tibber-Viertelstundenpreise)
-TIA Portal / S7-1500 (SCL), Version 2.6, Stand 14.12.2026
+TIA Portal / S7-1500 (SCL), Version 2.7, Stand 14.12.2026
 ================================================================================
 
 1. ZWECK
@@ -259,7 +259,7 @@ V2.4  14.10.2026  Schnittstelle gruppiert, README
 V2.5  18.10.2026  Fix = 0 ohne Obergrenze, Spreizung/Eco-Marge als Ausgänge, Diagnose-Indizes,
                   sichere Erkennung der Morgenpreise (Zeitregel), Neuberechnung bei Preisänderung im Slot
 V2.6  18.10.2026  PV-Prognose als Gutschrift (optional); Morgenpreise nur ohne 0.0-Werte (25.10.2026)
-      14.12.2026  Iar_Prices reiner Eingang (kein Copy-out), Gruppenkennung als Präfix im Kommentar,
+V2.7  14.12.2026  Iar_Prices reiner Eingang (kein Copy-out), Gruppenkennung als Präfix im Kommentar,
                   Bausteinname FB0185_ChargeLogic_Tibber
 
 Namenskonvention: I = Input, O = Output, IO = InOut, S = Static, T = Temp;

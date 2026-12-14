@@ -8,13 +8,14 @@ Versionen beziehen sich auf den Baustein `FB0185_ChargeLogic_Tibber`.
 - `homeassistant/`: Automation und Modbus-Konfiguration auf den produktiven Stand gebracht (alle gelesenen Kostal-Register,
   Automation als Eintrag der `automations.yaml`). Optionale Stopp-Automation entfernt, da nicht eingesetzt.
 
-## [2.6] - 2026-12-14
+## [2.7] - 2026-12-14
 ### Geändert
 - `Iar_Prices` ist ein reiner Eingang (zuvor InOut). Verhindert, dass beim Copy-in/Copy-out zwischen
   optimiertem Baustein und Standard-DB (`DB0089`) frische Home-Assistant-Werte überschrieben werden.
 - Gruppenkennung der Schnittstelle als Präfix im Kommentar (`// [Messwerte] ...`), exportfest.
 - Baustein heißt `FB0185_ChargeLogic_Tibber`.
 
+## [2.6] - 2026-10-18
 ### Hinzugefügt (25.10.2026)
 - Morgenpreise gelten nur, wenn die Morgen-Hälfte keine 0.0-Werte enthält (HA schreibt nicht atomar).
 - Home Assistant: `strompreise.yaml` füllt die Sensoren nach lokaler Uhrzeit (Sommer-/Winterzeit-fest).
